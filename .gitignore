@@ -1,0 +1,39 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# 忽略依賴套件 (前後端都會被忽略)
+node_modules/
+
+# 忽略環境變數 (保護你的資料庫密碼)
+.env
+server/.env
+client/.env
+
+# 忽略編譯產出 (Vite 產生的檔案)
+client/dist/
+
+# 忽略作業系統雜物
+.DS_Store
+Thumbs.db

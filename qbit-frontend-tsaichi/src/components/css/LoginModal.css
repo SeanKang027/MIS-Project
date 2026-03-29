@@ -1,0 +1,53 @@
+.login-modal {
+  width: 420px;
+  background-color: rgba(255, 255, 255, 0.9); 
+  border: 6px solid #000;
+  box-shadow: 10px 10px 0px rgba(0,0,0,0.3);
+  padding: 35px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 100;
+  animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.modal-title {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 28px;
+  margin-bottom: 25px;
+  color: #333;
+  text-decoration: underline;
+}
+
+.login-inputs {
+  width: 100%;
+  margin-bottom: 25px;
+}
+
+.input-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.input-row label {
+  font-weight: bold;
+  font-size: 20px;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.input-row input {
+  width: 220px;
+  padding: 10px;
+  border: 3px solid #000;
+  font-size: 16px;
+  outline: none;
+  background: #f0f0f0;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 20px;
+}

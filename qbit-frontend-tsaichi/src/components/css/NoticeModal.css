@@ -1,0 +1,100 @@
+/* src/components/css/NoticeModal.css */
+
+/* .modal-overlay 的設定全域定義在 App.css 裡，這裡可以不用寫 */
+
+/* ✨ 關鍵：這裡我們做一個新的容器，用來裝草地背景 */
+.notice-parchment-container {
+  width: 480px; /* 寬度稍微加寬，比例更精緻 */
+  height: 600px; /* 高度稍微加高 */
+  
+  /* 1. ✨ 最底層：草地森林背景 (background1.jpg) */
+  background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), /* 稍微暗一點，讓羊皮紙突顯 */
+                    url('../../../assets/background1.jpg'); 
+  background-size: cover;
+  background-position: center;
+  
+  /* 2. 外框與立體陰影 (保持跟設定視窗一致的復古感) */
+  border: 4px solid #000;
+  box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.5);
+  
+  padding: 15px; /* 內邊距，用來讓羊皮紙跟外框有距離 */
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  
+  /* 動畫保持一致 */
+  animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* --- ✨ 3. 第二層：像素羊皮紙容器 --- */
+.parchment-content-layer {
+  /* 這裡套用你的像素羊皮紙圖片 (notice_bg.png) */
+  background-image: url('../../../assets/notice_bg.png'); 
+  background-size: 100% 100%; /* 確保圖片完全填滿 div */
+  background-color: transparent;
+  
+  /* 佔滿父容器，但留一點 padding */
+  width: 100%;
+  height: 100%;
+  
+  /* ✨ 重要：配合捲軸的邊框， Padding 要大一點，字才不會跑到捲軸上 */
+  padding: 60px 45px 30px 45px; 
+  
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+/* --- 4. UI 零件優化 (配合雙層背景) --- */
+
+/* 關閉按鈕 X */
+.close-x-btn {
+  position: absolute;
+  top: 40px; /* 配合羊皮紙捲軸位置調整 */
+  right: 40px;
+  font-size: 24px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  color: #333;
+  transition: all 0.1s;
+}
+
+.close-x-btn:hover {
+  transform: scale(1.1);
+  color: #d63031;
+}
+
+/* 公告標題 (像素風中文字體) */
+.notice-title {
+  font-family: 'Cubic 11', 'Press Start 2P', sans-serif;
+  font-size: 18px;
+  color: #000;
+  text-align: center;
+  margin-top: 0;
+  margin-bottom: 25px;
+  border-bottom: 2px solid #000;
+  display: inline-block;
+}
+
+/* 公告內文 (像素風中文字體) */
+.notice-content {
+  font-family: 'Cubic 11', 'Silkscreen', sans-serif;
+  font-size: 14px;
+  color: #000;
+  line-height: 1.8;
+  overflow-y: auto; /* 內容太長時顯示滾動條 */
+  padding: 0 10px;
+  margin-bottom: 20px;
+  flex: 1; /* 佔滿剩餘高度 */
+}
+
+/* 底部按鈕區 (美感優化) */
+.modal-actions {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+}

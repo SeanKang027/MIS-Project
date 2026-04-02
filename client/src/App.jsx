@@ -4,7 +4,6 @@ function App() {
   const [message, setMessage] = useState("正在連線中...");
 
   useEffect(() => {
-    // 呼叫後端 API
     fetch('http://localhost:5000/api/test')
       .then(res => res.json())
       .then(data => setMessage(data.message))

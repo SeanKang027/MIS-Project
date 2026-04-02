@@ -1,5 +1,5 @@
 const express = require('express');
-const cors = require('cors'); // 記得安裝 npm install cors
+const cors = require('cors'); 
 const app = express();
 const PORT = 5000;
 

@@ -1,23 +1,18 @@
-import { useEffect, useState } from 'react'
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Home from './pages/Home';
+import TeacherPage from './pages/TeacherPage';
+import JoinPage from './pages/JoinPage';
+import QuizGame from './components/QuizGame';
 
-function App() {
-  const [message, setMessage] = useState("正在連線中...");
-
-  useEffect(() => {
-    fetch('http://localhost:5000/api/test')
-      .then(res => res.json())
-      .then(data => setMessage(data.message))
-      .catch(err => setMessage("連線失敗：" + err.message));
-  }, []);
-
+export default function App() {
   return (
-    <div style={{ padding: '20px', textAlign: 'center' }}>
-      <h1>前後端連線測試</h1>
-      <p style={{ color: message.includes('成功') ? 'green' : 'red' }}>
-        狀態：{message}
-      </p>
-    </div>
-  )
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/teacher" element={<TeacherPage />} />
+        <Route path="/join" element={<JoinPage />} />
+        <Route path="/quiz" element={<QuizGame setId={1} />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
-
-export default App

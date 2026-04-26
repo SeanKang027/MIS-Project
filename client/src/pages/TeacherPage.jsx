@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { socket } from '../socket';
 import MonsterCanvas from '../components/MonsterCanvas';
+import Leaderboard from '../components/Leaderboard';
 import { pixelBtn } from '../utils/pixelStyle';
 
 const BTN_CFG = [
@@ -78,6 +79,7 @@ export default function TeacherPage() {
   const [maxHp, setMaxHp] = useState(0);
   const [monsterEvent, setMonsterEvent] = useState(null);
   const [gameOver, setGameOver] = useState(null);
+  const [leaderboard, setLeaderboard] = useState([]);
 
   const timerRef = useRef(null);
   const stepRef = useRef(null);
@@ -111,6 +113,7 @@ export default function TeacherPage() {
 
     socket.on('game-over', (data) => {
       setGameOver(data);
+      setLeaderboard(data.leaderboard ?? []);
       setMonsterEvent(data.win ? 'win' : 'lose');
       setPhase('gameover');
     });
@@ -336,6 +339,36 @@ export default function TeacherPage() {
     </div>
   );
 
+  // ── Gameover: monster + leaderboard side by side ─────────────────────────
+  if (phase === 'gameover' && gameOver) return (
+    <div className="min-h-screen bg-[#1a1a2e] flex flex-col items-center justify-center p-4">
+      <div className="w-full max-w-3xl flex flex-col md:flex-row gap-6 items-start">
+        {/* Left: monster + result */}
+        <div className="flex flex-col items-center gap-3 md:w-[400px] shrink-0">
+          <MonsterCanvas hp={0} maxHp={maxHp} monsterEvent={monsterEvent} />
+          <div className="text-center">
+            <p className="text-5xl mb-2">{gameOver.win ? '🏆' : '💀'}</p>
+            <h2 className="text-white font-black text-xl" style={{ fontFamily: 'monospace' }}>
+              {gameOver.win ? '擊殺成功！' : '擊殺失敗'}
+            </h2>
+            <p className="text-white/40 font-mono text-xs mt-1">
+              總傷害 {gameOver.totalDamage} / {gameOver.maxHp}
+            </p>
+          </div>
+        </div>
+
+        {/* Right: leaderboard */}
+        <div className="flex-1 flex flex-col gap-4 w-full">
+          <Leaderboard players={leaderboard} totalQuestions={qTotal} />
+          <button onClick={() => nav('/')} className="w-full py-3 text-white font-black mt-2"
+                  style={pixelBtn('#9b59b6', '#7d3c98')}>
+            返回首頁
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
   // ── Game phases ─────────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-[#1a1a2e] flex flex-col items-center p-4 gap-4">
@@ -423,20 +456,6 @@ export default function TeacherPage() {
           </div>
         )}
 
-        {phase === 'gameover' && gameOver && (
-          <div className="bg-white p-6 text-center" style={{ border: '4px solid #000', boxShadow: '6px 6px 0 #000', borderRadius: '4px' }}>
-            <p className="text-4xl mb-3">{gameOver.win ? '🏆' : '💀'}</p>
-            <h2 className="text-2xl font-black mb-2" style={{ fontFamily: 'monospace' }}>
-              {gameOver.win ? '擊殺成功！' : '擊殺失敗'}
-            </h2>
-            <p className="text-gray-500 font-mono text-sm mb-6">
-              總傷害 {gameOver.totalDamage} / {gameOver.maxHp}
-            </p>
-            <button onClick={() => nav('/')} className="px-8 py-3 text-white font-black" style={pixelBtn('#9b59b6', '#7d3c98')}>
-              返回首頁
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );

@@ -48,6 +48,14 @@ function endQuestion(io, room) {
   room.monsterHp = Math.max(0, room.monsterHp - damage);
   room.totalDamage += damage;
 
+  // 答對的玩家加分
+  room.currentAnswers.forEach((idx, socketId) => {
+    if (idx === q.answer_index) {
+      const player = room.players.get(socketId);
+      if (player) player.score++;
+    }
+  });
+
   io.to(room.code).emit('question-result', {
     correctIndex: q.answer_index,
     explanation: q.explanation,
@@ -107,7 +115,7 @@ module.exports = (io) => {
       if (!room) return cb({ error: '房間不存在' });
       if (room.status !== 'waiting') return cb({ error: '遊戲已開始，無法加入' });
 
-      room.players.set(socket.id, { nickname });
+      room.players.set(socket.id, { nickname, score: 0 });
       socket.join(code);
       socket.data.roomCode = code;
       socket.data.role = 'student';
@@ -151,7 +159,9 @@ module.exports = (io) => {
       if (room.currentQuestion >= room.questions.length) {
         room.status = 'ended';
         const win = room.totalDamage >= room.maxHp;
-        io.to(code).emit('game-over', { win, totalDamage: room.totalDamage, maxHp: room.maxHp });
+        const leaderboard = [...room.players.values()]
+          .sort((a, b) => b.score - a.score);
+        io.to(code).emit('game-over', { win, totalDamage: room.totalDamage, maxHp: room.maxHp, leaderboard });
       } else {
         broadcastQuestion(io, room);
       }

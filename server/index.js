@@ -18,6 +18,7 @@ app.get('/api/test', (req, res) => {
 });
 
 app.use('/api/quiz', require('./routes/quiz'));
+app.use('/api/generate', require('./routes/generate'));
 
 require('./socket/gameSocket')(io);
 

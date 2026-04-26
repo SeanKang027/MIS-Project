@@ -5,7 +5,6 @@ const fs = require('fs');
 const db = require('../config/db');
 const { runAutoPipeline } = require('../quiz-module');
 
-// 暫存上傳的 PDF
 const upload = multer({
   dest: path.join(__dirname, '../uploads/'),
   fileFilter: (req, file, cb) => {
@@ -16,24 +15,29 @@ const upload = multer({
 });
 
 // POST /api/generate
-// Body: multipart/form-data, field: pdf (file), materialId (number)
+// multipart/form-data: pdf (file), materialName (string), questionCount (10|20|30)
 router.post('/', upload.single('pdf'), async (req, res) => {
   const pdfPath = req.file?.path;
 
   try {
     if (!req.file) return res.status(400).json({ error: '請上傳 PDF 檔案' });
 
-    const materialId = parseInt(req.body.materialId);
-    if (!materialId) return res.status(400).json({ error: '請提供 materialId' });
+    const materialName = req.body.materialName?.trim() || req.file.originalname;
+    const questionCount = parseInt(req.body.questionCount) || 10;
+
+    // 自動建立 material 記錄（uploader_id=1, village_id=1 暫時 hardcode）
+    const matRes = await db.query(
+      `INSERT INTO material (material_name, uploader_id, village_id, file_url, status)
+       VALUES ($1, 1, 1, '', 1) RETURNING material_id`,
+      [materialName]
+    );
+    const materialId = matRes.rows[0].material_id;
 
     // 執行 AI 出題流水線
-    const result = await runAutoPipeline(pdfPath);
+    const result = await runAutoPipeline(pdfPath, questionCount);
+    if (!result.success) return res.status(500).json({ error: result.error });
 
-    if (!result.success) {
-      return res.status(500).json({ error: result.error });
-    }
-
-    // 寫入 question_set + question 資料表
+    // 存入 question_set + question
     const setRes = await db.query(
       'INSERT INTO question_set (material_id, version) VALUES ($1, 1) RETURNING set_id',
       [materialId]
@@ -45,11 +49,16 @@ router.post('/', upload.single('pdf'), async (req, res) => {
       [setId, JSON.stringify(result.quizData)]
     );
 
-    res.json({ ok: true, setId, dungeonName: result.quizData.dungeon_name, questionCount: result.quizData.questions.length });
+    res.json({
+      ok: true,
+      setId,
+      materialId,
+      dungeonName: result.quizData.dungeon_name,
+      questionCount: result.quizData.questions.length,
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   } finally {
-    // 清除暫存 PDF
     if (pdfPath && fs.existsSync(pdfPath)) fs.unlinkSync(pdfPath);
   }
 });

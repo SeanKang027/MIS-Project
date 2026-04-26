@@ -7,7 +7,7 @@ const { analyzePDFImages } = require('./utils/visionAnalyzer');
 const { buildKnowledgeJSON } = require('./utils/knowledgeBuilder');
 const { generateQuiz } = require('./utils/quizGenerator');
 
-async function runAutoPipeline(pdfPath, imagePath = null) {
+async function runAutoPipeline(pdfPath, questionCount = 10) {
     console.log("=========================================");
     console.log("🌟 Qbit AI 題庫生成模組啟動 🌟");
     console.log("=========================================\n");
@@ -63,7 +63,7 @@ async function runAutoPipeline(pdfPath, imagePath = null) {
         console.log(`💾 知識點已整齊收納至專屬資料夾`);
 
         // [模組 4] 生成遊戲題庫
-        const quizJSON = await generateQuiz(knowledgeJSON, 5); 
+        const quizJSON = await generateQuiz(knowledgeJSON, questionCount);
         // 💾 存檔 3：題庫 JSON
         fs.writeFileSync(path.join(outputDir, '3_quiz.json'), JSON.stringify(quizJSON, null, 2));
         console.log(`💾 最終題庫已整齊收納至專屬資料夾\n`);
@@ -89,4 +89,4 @@ async function runAutoPipeline(pdfPath, imagePath = null) {
     }
 }
 
-module.exports = { runAutoPipeline };runAutoPipeline('./pdf/chapter1.pdf');
+module.exports = { runAutoPipeline };

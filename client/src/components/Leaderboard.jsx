@@ -5,7 +5,11 @@ const RANK = [
 ];
 
 export default function Leaderboard({ players, totalQuestions }) {
-  if (!players?.length) return null;
+  if (!players?.length) return (
+    <div className="flex flex-col w-full items-center justify-center py-6">
+      <p className="text-white/40 font-mono text-sm">尚無玩家資料</p>
+    </div>
+  );
 
   return (
     <div className="flex flex-col w-full">

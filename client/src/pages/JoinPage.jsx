@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { socket } from '../socket';
 import MonsterCanvas from '../components/MonsterCanvas';
+import Leaderboard from '../components/Leaderboard';
+import MidGameLeaderboard from '../components/MidGameLeaderboard';
 import { pixelBtn } from '../utils/pixelStyle';
 
 const BTN_CFG = [
@@ -29,8 +31,11 @@ export default function JoinPage() {
   const [maxHp, setMaxHp] = useState(0);
   const [monsterEvent, setMonsterEvent] = useState(null);
   const [gameOver, setGameOver] = useState(null);
+  const [leaderboard, setLeaderboard] = useState([]);
+  const [midLeaderboard, setMidLeaderboard] = useState([]);
   const timerRef = useRef(null);
   const roomCode = useRef('');
+  const prevLbRef = useRef([]);
 
   // ── Socket setup ──────────────────────────────────────────────────────
   useEffect(() => {
@@ -39,6 +44,7 @@ export default function JoinPage() {
     socket.on('room-update', ({ players }) => setPlayers(players));
 
     socket.on('question-start', (data) => {
+      if (data.index === 0) prevLbRef.current = [];
       setQuestion(data);
       setQIndex(data.index);
       setQTotal(data.total);
@@ -52,6 +58,14 @@ export default function JoinPage() {
     });
 
     socket.on('question-result', (data) => {
+      const prev = prevLbRef.current;
+      const withChanges = (data.leaderboard ?? []).map((p, i) => {
+        const prevIdx = prev.findIndex(x => x.nickname === p.nickname);
+        const rankChange = prevIdx === -1 ? 0 : prevIdx - i;
+        return { ...p, rankChange };
+      });
+      prevLbRef.current = data.leaderboard ?? [];
+      setMidLeaderboard(withChanges);
       setResult(data);
       setMonsterHp(data.monsterHp);
       setMonsterEvent('hit');
@@ -61,6 +75,7 @@ export default function JoinPage() {
 
     socket.on('game-over', (data) => {
       setGameOver(data);
+      setLeaderboard(data.leaderboard ?? []);
       setMonsterEvent(data.win ? 'win' : 'lose');
       setPhase('gameover');
     });
@@ -156,6 +171,36 @@ export default function JoinPage() {
     </div>
   );
 
+  // ── Gameover: monster + leaderboard side by side ─────────────────────
+  if (phase === 'gameover' && gameOver) return (
+    <div className="min-h-screen bg-[#1a1a2e] flex flex-col items-center justify-center p-4">
+      <div className="w-full max-w-3xl flex flex-col md:flex-row gap-6 items-start">
+        {/* Left: monster + result */}
+        <div className="flex flex-col items-center gap-3 md:w-[400px] shrink-0">
+          <MonsterCanvas hp={gameOver.win ? 0 : gameOver.maxHp - gameOver.totalDamage} maxHp={maxHp} monsterEvent={monsterEvent} />
+          <div className="text-center">
+            <p className="text-5xl mb-2">{gameOver.win ? '🏆' : '💀'}</p>
+            <h2 className="text-white font-black text-xl" style={{ fontFamily: 'monospace' }}>
+              {gameOver.win ? '擊殺成功！' : '擊殺失敗'}
+            </h2>
+            <p className="text-white/40 font-mono text-xs mt-1">
+              總傷害 {gameOver.totalDamage} / {gameOver.maxHp}
+            </p>
+          </div>
+        </div>
+
+        {/* Right: leaderboard */}
+        <div className="flex-1 flex flex-col gap-4 w-full">
+          <Leaderboard players={leaderboard} totalQuestions={qTotal} />
+          <button onClick={() => nav('/')} className="w-full py-3 text-white font-black mt-2"
+                  style={pixelBtn('#9b59b6', '#7d3c98')}>
+            返回首頁
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
   // ── Game view ─────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-[#1a1a2e] flex flex-col items-center p-4 gap-4">
@@ -231,68 +276,58 @@ export default function JoinPage() {
         )}
 
         {phase === 'result' && result && (
-          <div className="bg-white p-5" style={{ border: '4px solid #000', boxShadow: '6px 6px 0 #000', borderRadius: '4px' }}>
-            {/* Personal result */}
-            {selected !== null && (
-              <p className="font-black text-lg mb-3" style={{ fontFamily: 'monospace' }}>
-                {selected === result.correctIndex ? '✓ 答對了！' : `✗ 答錯了！正確是 ${['A','B','C','D'][result.correctIndex]}`}
-              </p>
-            )}
+          <div className="flex flex-col md:flex-row gap-3 items-stretch">
+            {/* Left: result card */}
+            <div className="flex-1 bg-white p-5" style={{ border: '4px solid #000', boxShadow: '6px 6px 0 #000', borderRadius: '4px' }}>
+              {selected !== null && (
+                <p className="font-black text-lg mb-3" style={{ fontFamily: 'monospace' }}>
+                  {selected === result.correctIndex ? '✓ 答對了！' : `✗ 答錯了！正確是 ${['A','B','C','D'][result.correctIndex]}`}
+                </p>
+              )}
 
-            {/* Answer distribution */}
-            <div className="flex flex-col gap-1 mb-4">
-              {BTN_CFG.map((b, i) => {
-                const count = result.answerCounts[i];
-                const pct = result.playerCount > 0 ? Math.round((count / result.playerCount) * 100) : 0;
-                const isCorrect = i === result.correctIndex;
-                return (
-                  <div key={i} className="flex items-center gap-2">
-                    <span className="w-5 font-mono text-sm font-bold" style={{ color: b.bg }}>{b.icon}</span>
-                    <div className="flex-1 h-5 bg-gray-100 relative overflow-hidden" style={{ border: '2px solid #e5e7eb', borderRadius: '2px' }}>
-                      <div className="h-full" style={{
-                        width: `${pct}%`,
-                        backgroundColor: isCorrect ? '#22c55e' : b.bg,
-                        transition: 'width 0.6s ease',
-                      }} />
+              <div className="flex flex-col gap-1 mb-4">
+                {BTN_CFG.map((b, i) => {
+                  const count = result.answerCounts[i];
+                  const pct = result.playerCount > 0 ? Math.round((count / result.playerCount) * 100) : 0;
+                  const isCorrect = i === result.correctIndex;
+                  return (
+                    <div key={i} className="flex items-center gap-2">
+                      <span className="w-5 font-mono text-sm font-bold" style={{ color: b.bg }}>{b.icon}</span>
+                      <div className="flex-1 h-5 bg-gray-100 relative overflow-hidden" style={{ border: '2px solid #e5e7eb', borderRadius: '2px' }}>
+                        <div className="h-full" style={{
+                          width: `${pct}%`,
+                          backgroundColor: isCorrect ? '#22c55e' : b.bg,
+                          transition: 'width 0.6s ease',
+                        }} />
+                      </div>
+                      <span className="font-mono text-xs w-16 text-right">{count}人 {pct}%</span>
                     </div>
-                    <span className="font-mono text-xs w-16 text-right">{count}人 {pct}%</span>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-2 mb-3 p-2 bg-gray-50" style={{ border: '2px solid #e5e7eb', borderRadius: '2px' }}>
+                <span className="text-xl">💥</span>
+                <span className="font-mono text-sm">
+                  傷害 <strong className="text-red-600">{result.damage}</strong> 點 ·
+                  答對率 <strong>{Math.round(result.correctRate * 100)}%</strong>
+                </span>
+              </div>
+
+              <p className="text-gray-600 text-sm leading-relaxed">{result.explanation}</p>
+
+              <p className="font-mono text-xs mt-3 text-center" style={{ color: '#9ca3af' }}>
+                等待老師進入下一題...
+              </p>
             </div>
 
-            {/* Damage */}
-            <div className="flex items-center gap-2 mb-3 p-2 bg-gray-50" style={{ border: '2px solid #e5e7eb', borderRadius: '2px' }}>
-              <span className="text-xl">💥</span>
-              <span className="font-mono text-sm">
-                傷害 <strong className="text-red-600">{result.damage}</strong> 點 ·
-                答對率 <strong>{Math.round(result.correctRate * 100)}%</strong>
-              </span>
+            {/* Right: mid-game leaderboard */}
+            <div className="w-full md:w-44 shrink-0">
+              <MidGameLeaderboard key={result.questionIndex} players={midLeaderboard} />
             </div>
-
-            {/* Explanation */}
-            <p className="text-gray-600 text-sm leading-relaxed">{result.explanation}</p>
-
-            <p className="text-white/0 font-mono text-xs mt-3 text-center" style={{ color: '#9ca3af' }}>
-              等待老師進入下一題...
-            </p>
           </div>
         )}
 
-        {phase === 'gameover' && gameOver && (
-          <div className="bg-white p-6 text-center" style={{ border: '4px solid #000', boxShadow: '6px 6px 0 #000', borderRadius: '4px' }}>
-            <p className="text-4xl mb-3">{gameOver.win ? '🏆' : '💀'}</p>
-            <h2 className="text-2xl font-black mb-2" style={{ fontFamily: 'monospace' }}>
-              {gameOver.win ? '擊殺成功！' : '擊殺失敗'}
-            </h2>
-            <p className="text-gray-500 font-mono text-sm mb-6">
-              總傷害 {gameOver.totalDamage} / {gameOver.maxHp}
-            </p>
-            <button onClick={() => nav('/')} className="px-8 py-3 text-white font-black" style={pixelBtn('#9b59b6', '#7d3c98')}>
-              返回首頁
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );

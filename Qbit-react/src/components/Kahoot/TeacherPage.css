@@ -1,0 +1,335 @@
+/* ════════════════════════════
+   等待畫面
+════════════════════════════ */
+.teacher-page {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.teacher-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.teacher-panel {
+  position: relative;
+  z-index: 1;
+  width: 620px;
+}
+
+.teacher-panel-img { width: 100%; display: block; }
+
+.teacher-content {
+  position: absolute;
+  top: 18%;
+  left: 11%;
+  right: 11%;
+  bottom: 25%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.teacher-label {
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  margin: 0 0 16px 0;
+  margin-top: 12px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+}
+
+.teacher-box-wrapper {
+  position: relative;
+  width: 48%;
+  margin-bottom: 12px;
+}
+
+.teacher-box-img { width: 100%; display: block; }
+
+.teacher-code {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 6px;
+  color: #333;
+  padding-bottom: 8%;
+}
+
+.teacher-start-btn {
+  position: relative;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  width: 35%;
+  margin-top: -8px;
+  transition: transform 0.1s ease, filter 0.1s ease;
+}
+
+.teacher-start-btn:hover:not(:disabled) { filter: brightness(1.1); }
+.teacher-start-btn:active:not(:disabled) { transform: scale(0.96); }
+.teacher-start-btn:disabled { opacity: 0.5; cursor: default; }
+
+.teacher-btn-img { width: 100%; display: block; }
+
+.teacher-btn-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 8%;
+  color: #fff;
+  font-size: 14px;
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: 800;
+  letter-spacing: 3px;
+  pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+
+/* ── 學生名單 ── */
+.teacher-player-list {
+  position: relative;
+  z-index: 1;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.teacher-waiting-text {
+  color: rgba(255,255,255,0.7);
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+  margin: 0;
+}
+
+.teacher-player-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  max-width: 620px;
+}
+
+.teacher-player-tag {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 13px;
+  font-family: 'Courier New', Courier, monospace;
+  backdrop-filter: blur(4px);
+}
+
+/* ════════════════════════════
+   遊戲畫面
+════════════════════════════ */
+.teacher-game-page {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.teacher-game-top {
+  flex: 57;
+  position: relative;
+  overflow: hidden;
+}
+
+.teacher-game-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── 血條 ── */
+.teacher-hp-bar {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  z-index: 10;
+}
+
+.teacher-hp-track {
+  width: 260px;
+  height: 18px;
+  background: #2a0000;
+  border: 3px solid #111;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+}
+
+.teacher-hp-fill {
+  height: 100%;
+  background: linear-gradient(to bottom, #ff4444, #cc0000);
+  transition: width 0.6s ease;
+  box-shadow: inset 0 1px 0 rgba(255,150,150,0.4);
+}
+
+.teacher-hp-text {
+  color: #fff;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* ── 結果板 ── */
+.teacher-result-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-family: 'Courier New', Courier, monospace;
+  padding: 16px;
+}
+
+.teacher-correct-rate {
+  font-size: clamp(16px, 2.2vw, 24px);
+  font-weight: 800;
+  margin: 0 0 4px 0;
+  letter-spacing: 2px;
+}
+
+.teacher-bars { width: 40%; display: flex; flex-direction: column; gap: 6px; }
+
+.teacher-bar-row { display: flex; align-items: center; gap: 8px; }
+
+.teacher-bar-label { font-weight: 800; font-size: 14px; width: 16px; text-align: center; }
+
+.teacher-bar-track {
+  flex: 1;
+  height: 14px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.teacher-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+.teacher-bar-count { font-size: 13px; width: 20px; text-align: right; }
+
+.teacher-explanation {
+  font-size: clamp(11px, 1.4vw, 14px);
+  text-align: center;
+  color: #ddd;
+  margin: 4px 0 0 0;
+  line-height: 1.4;
+}
+
+/* ── 下方黑色區域 ── */
+.teacher-game-bottom {
+  flex: 40;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px 24px;
+}
+
+.teacher-question-text {
+  color: #fff;
+  font-size: clamp(14px, 2vw, 22px);
+  font-weight: 700;
+  text-align: center;
+  margin: 0;
+  max-width: 900px;
+  line-height: 1.4;
+}
+
+.teacher-option-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 16px;
+  width: 100%;
+  max-width: 1400px;
+}
+
+.teacher-option {
+  flex: 1;
+  position: relative;
+  opacity: 0.75;
+}
+
+.teacher-option-img { width: 100%; height: auto; display: block; }
+
+.teacher-option-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: clamp(12px, 1.6vw, 18px);
+  font-weight: 700;
+  text-shadow: 1px 2px 4px rgba(0,0,0,0.7);
+  padding: 0 8px;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ── 下一題按鈕 ── */
+.teacher-next-btn {
+  position: relative;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  width: 180px;
+  transition: transform 0.1s ease, filter 0.1s ease;
+}
+
+.teacher-next-btn:hover { filter: brightness(1.1); }
+.teacher-next-btn:active { transform: scale(0.96); }
+
+.teacher-next-img { width: 100%; display: block; }
+
+.teacher-next-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 8%;
+  color: #fff;
+  font-size: 15px;
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: 800;
+  letter-spacing: 2px;
+  pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}

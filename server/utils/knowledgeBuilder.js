@@ -39,10 +39,10 @@ async function buildKnowledgeJSON(cleanedText) {
 
     } catch (error) {
         console.error("❌ 整合失敗:", error.message);
-        // 印出原始內容以便偵錯
         if (error.message.includes("Unexpected token")) {
             console.log("⚠️ AI 原始回傳內容可能夾雜廢話，請檢查 Prompt。");
         }
+        throw error;
     }
 }
 

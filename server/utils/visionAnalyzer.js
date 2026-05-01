@@ -24,7 +24,7 @@ async function analyzePDFImages(pdfPath) {
 
     try {
         const result = await model.generateContent([prompt, pdfPart]);
-        return result.response.text();
+        return result.response.text() ?? '(無圖表分析結果)';
     } catch (error) {
         console.error("❌ 視覺分析失敗:", error.message);
         return "視覺分析發生錯誤，無法提取圖表資訊。";

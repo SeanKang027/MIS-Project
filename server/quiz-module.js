@@ -45,7 +45,7 @@ async function runAutoPipeline(pdfPath, questionCount = 10) {
 
         // [模組 2] 處理圖片 
         const imageInsights = await analyzePDFImages(pdfPath);
-        fs.writeFileSync(path.join(outputDir, '1_image_insights.txt'), imageInsights, 'utf8');
+        fs.writeFileSync(path.join(outputDir, '1_image_insights.txt'), imageInsights ?? '', 'utf8');
         
         // 拼接文字與圖表分析結果
         let combinedContent = `
@@ -59,7 +59,7 @@ async function runAutoPipeline(pdfPath, questionCount = 10) {
         // [模組 3] 生成結構化知識點
         const knowledgeJSON = await buildKnowledgeJSON(combinedContent);
         // 💾 存檔 2：知識點 JSON
-        fs.writeFileSync(path.join(outputDir, '2_structure.json'), JSON.stringify(knowledgeJSON, null, 2));
+        fs.writeFileSync(path.join(outputDir, '2_structure.json'), JSON.stringify(knowledgeJSON, null, 2) ?? '');
         console.log(`💾 知識點已整齊收納至專屬資料夾`);
 
         // [模組 4] 生成遊戲題庫

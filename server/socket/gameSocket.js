@@ -12,6 +12,7 @@ function generateCode() {
 
 function broadcastQuestion(io, room) {
   room.currentAnswers = new Map();
+  room.questionStartTime = Date.now();
   room.status = 'question';
 
   const q = room.questions[room.currentQuestion];
@@ -36,25 +37,42 @@ function endQuestion(io, room) {
   const q = room.questions[room.currentQuestion];
   const playerCount = room.players.size;
   const answerCounts = [0, 0, 0, 0];
+  const timeLimit = 20;
 
-  room.currentAnswers.forEach(idx => {
-    if (idx >= 0 && idx <= 3) answerCounts[idx]++;
+  room.currentAnswers.forEach(({ answerIndex }) => {
+    if (answerIndex >= 0 && answerIndex <= 3) answerCounts[answerIndex]++;
   });
 
   const correctCount = answerCounts[q.answer_index];
   const correctRate = playerCount > 0 ? correctCount / playerCount : 0;
-  const damage = Math.round(correctRate * 100);
+
+  // 時間加權傷害：答對越早貢獻越高
+  let rawDamage = 0;
+  if (playerCount > 0) {
+    room.currentAnswers.forEach(({ answerIndex, submitTime }) => {
+      if (answerIndex === q.answer_index) {
+        const responseTime = Math.min((submitTime - room.questionStartTime) / 1000, timeLimit);
+        const timeRatio = 1 - responseTime / timeLimit;
+        rawDamage += (100 / playerCount) * (0.5 + timeRatio * 1.5);
+      }
+    });
+  }
+  const damage = Math.round(rawDamage);
 
   room.monsterHp = Math.max(0, room.monsterHp - damage);
   room.totalDamage += damage;
 
   // 答對的玩家加分
-  room.currentAnswers.forEach((idx, socketId) => {
-    if (idx === q.answer_index) {
+  room.currentAnswers.forEach(({ answerIndex }, socketId) => {
+    if (answerIndex === q.answer_index) {
       const player = room.players.get(socketId);
       if (player) player.score++;
     }
   });
+
+  const leaderboard = [...room.players.values()]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
 
   io.to(room.code).emit('question-result', {
     correctIndex: q.answer_index,
@@ -67,6 +85,7 @@ function endQuestion(io, room) {
     maxHp: room.maxHp,
     questionIndex: room.currentQuestion,
     isLast: room.currentQuestion + 1 >= room.questions.length,
+    leaderboard,
   });
 }
 
@@ -141,7 +160,7 @@ module.exports = (io) => {
       if (!room.players.has(socket.id)) return;
       if (room.currentAnswers.has(socket.id)) return;
 
-      room.currentAnswers.set(socket.id, answerIndex);
+      room.currentAnswers.set(socket.id, { answerIndex, submitTime: Date.now() });
 
       // Early end if everyone answered
       if (room.currentAnswers.size >= room.players.size) {

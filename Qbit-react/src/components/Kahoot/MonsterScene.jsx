@@ -8,10 +8,14 @@ import monster5 from '../../assets/material_upload/monster5.png';
 
 const MONSTER_IMGS = [monster1, monster2, monster3, monster4, monster5];
 
-function MonsterScene({ monsterHp, maxHp, monsterIndex = 0 }) {
+function MonsterScene({ monsterHp, maxHp, code }) {
   const containerRef = useRef(null);
   const gameRef = useRef(null);
   const refs = useRef({ monster: null, scene: null, prevHp: null, baseX: 0, baseY: 0 });
+  // 用 code 第一個字元決定怪物，確保師生看到同一隻
+  const monsterIndexRef = useRef(
+    code ? code.charCodeAt(0) % 5 : Math.floor(Math.random() * 5)
+  );
 
   useEffect(() => {
     const container = containerRef.current;
@@ -19,7 +23,7 @@ function MonsterScene({ monsterHp, maxHp, monsterIndex = 0 }) {
 
     const w = container.offsetWidth || window.innerWidth;
     const h = container.offsetHeight || window.innerHeight * 0.57;
-    const imgSrc = MONSTER_IMGS[monsterIndex] ?? monster1;
+    const imgSrc = MONSTER_IMGS[monsterIndexRef.current] ?? monster1;
 
     class MonsterGameScene extends Phaser.Scene {
       preload() {
@@ -69,7 +73,7 @@ function MonsterScene({ monsterHp, maxHp, monsterIndex = 0 }) {
       game.destroy(true);
       refs.current = { monster: null, scene: null, prevHp: null, baseX: 0, baseY: 0 };
     };
-  }, [monsterIndex, maxHp]);
+  }, [maxHp]);
 
   // 被打動畫
   useEffect(() => {
@@ -111,7 +115,7 @@ function MonsterScene({ monsterHp, maxHp, monsterIndex = 0 }) {
   return (
     <div
       ref={containerRef}
-      style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
+      style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0 }}
     />
   );
 }

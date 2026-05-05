@@ -13,11 +13,12 @@ function FileUploadArea({ uploadImg, selectedFile, onFileChange }) {
           )}
         </div>
       </label>
-      <input 
-        id="file-upload" 
-        type="file" 
-        style={{ display: 'none' }} 
-        onChange={(e) => onFileChange(e.target.files[0])} 
+      <input
+        id="file-upload"
+        type="file"
+        accept=".pdf"
+        style={{ display: 'none' }}
+        onChange={(e) => onFileChange(e.target.files[0])}
       />
     </div>
   );

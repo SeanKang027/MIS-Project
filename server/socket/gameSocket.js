@@ -62,17 +62,26 @@ function endQuestion(io, room) {
   room.monsterHp = Math.max(0, room.monsterHp - damage);
   room.totalDamage += damage;
 
-  // 答對的玩家加分
-  room.currentAnswers.forEach(({ answerIndex }, socketId) => {
-    if (answerIndex === q.answer_index) {
-      const player = room.players.get(socketId);
-      if (player) player.score++;
-    }
-  });
+  // 依時間加權計算個人傷害貢獻，累計到 score
+  if (playerCount > 0) {
+    room.currentAnswers.forEach(({ answerIndex, submitTime }, socketId) => {
+      if (answerIndex === q.answer_index) {
+        const player = room.players.get(socketId);
+        if (player) {
+          const responseTime = Math.min((submitTime - room.questionStartTime) / 1000, timeLimit);
+          const timeRatio = 1 - responseTime / timeLimit;
+          const contrib = Math.round((100 / playerCount) * (0.5 + timeRatio * 1.5));
+          player.score += contrib;
+        }
+      }
+    });
+  }
 
   const leaderboard = [...room.players.values()]
     .sort((a, b) => b.score - a.score)
     .slice(0, 5);
+
+  console.log('[endQuestion] players:', [...room.players.values()], 'leaderboard:', leaderboard);
 
   io.to(room.code).emit('question-result', {
     correctIndex: q.answer_index,

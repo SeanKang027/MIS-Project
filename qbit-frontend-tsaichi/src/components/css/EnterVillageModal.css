@@ -122,7 +122,8 @@
   box-shadow: 0 4px 0px #000;
 }
 
-.go-btn { background: #4caf50; color: #fff; }
+.go-btn   { background: #4caf50; color: #fff; }
+.join-btn  { background: #ff9800; color: #fff; }
 .visit-btn { background: #2196f3; color: #fff; }
 
 .action-btn:hover { filter: brightness(1.1); }

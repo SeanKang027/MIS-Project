@@ -1,18 +1,21 @@
 import { useState } from 'react';
 import SettingsModal from './SettingsModal.jsx';
 import NoticeModal from './NoticeModal.jsx';
+import TeacherVillageModal from './TeacherVillageModal.jsx';
 import '../css/GameHub.css';
 
 // 引入與學生端相同的素材
-import background2 from '../../assets/background2.jpg';
+import background2 from '../../assets/backgrounds/background2.jpg';
 import logoutImg from '../../assets/logout.png';
-import enterImg from '../../assets/enter.png'; // 對應 Training
-import notifyImg from '../../assets/notify.png'; // 對應 Notice
+import enterImg from '../../assets/enter.png';
+import notifyImg from '../../assets/notify.png';
+import shopImg from '../../assets/shop.png';
 
-function GameHubTeacher({ account, password, onLogout, onRename }) {
-  const [showSettings, setShowSettings] = useState(false);
-  const [showNotice, setShowNotice] = useState(false);
-  const [hoveredBuilding, setHoveredBuilding] = useState(null);
+function GameHubTeacher({ account, password, onLogout, onRename, onPasswordChange, onEnterVillage }) {
+  const [showSettings,     setShowSettings]     = useState(false);
+  const [showNotice,       setShowNotice]       = useState(false);
+  const [showVillageModal, setShowVillageModal] = useState(false);
+  const [hoveredBuilding,  setHoveredBuilding]  = useState(null);
 
   // 教師端：僅保留左側三個核心物件
   const buildings = [
@@ -29,19 +32,28 @@ function GameHubTeacher({ account, password, onLogout, onRename }) {
       id: 'training', 
       img: enterImg, 
       label: 'Training Manager', // 教師端標籤改為管理導向
-      action: () => alert("進入 AI 題目生成與題庫管理系統"), 
+      action: () => setShowVillageModal(true),
       left: '30%', 
       top: '21%', 
       width: '200px' 
     },
-    { 
-      id: 'notice', 
-      img: notifyImg, 
-      label: 'Notice Board', 
-      action: () => setShowNotice(true), 
-      left: '58%', 
-      top: '30%', 
-      width: '250px' 
+    {
+      id: 'notice',
+      img: notifyImg,
+      label: 'Notice Board',
+      action: () => setShowNotice(true),
+      left: '58%',
+      top: '30%',
+      width: '250px'
+    },
+    {
+      id: 'shop',
+      img: shopImg,
+      label: 'Shop',
+      action: () => alert('商店開啟'),
+      left: '80%',
+      top: '42%',
+      width: '250px',
     },
   ];
 
@@ -88,7 +100,14 @@ function GameHubTeacher({ account, password, onLogout, onRename }) {
 
       {/* 彈窗組件 */}
       {showNotice && <NoticeModal onClose={() => setShowNotice(false)} isTeacher={true} />}
-      {showSettings && <SettingsModal account={account} password={password} onClose={() => setShowSettings(false)} onRename={onRename} />}
+      {showSettings && <SettingsModal account={account} password={password} onClose={() => setShowSettings(false)} onRename={onRename} onPasswordChange={onPasswordChange} />}
+      {showVillageModal && (
+        <TeacherVillageModal
+          account={account}
+          onClose={() => setShowVillageModal(false)}
+          onEnterVillage={(village) => { setShowVillageModal(false); onEnterVillage(village); }}
+        />
+      )}
     </div>
   );
 }

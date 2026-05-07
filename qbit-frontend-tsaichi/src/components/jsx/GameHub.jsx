@@ -4,13 +4,13 @@ import NoticeModal from './NoticeModal.jsx';
 import EnterVillageModal from './EnterVillageModal.jsx'; // ✨ 新增引入
 import '../css/GameHub.css';
 
-import background2 from '../../assets/background2.jpg';
+import background2 from '../../assets/backgrounds/background2.jpg';
 import logoutImg from '../../assets/logout.png';
 import enterImg from '../../assets/enter.png';
 import notifyImg from '../../assets/notify.png';
 import shopImg from '../../assets/shop.png';
 
-function GameHub({ account, password, onLogout, onRename }) {
+function GameHub({ account, password, onLogout, onRename, onPasswordChange, onEnterVillage }) {
   const [showSettings, setShowSettings] = useState(false);
   const [showNotice, setShowNotice] = useState(false);
   const [showEnterModal, setShowEnterModal] = useState(false); // ✨ 狀態控制
@@ -65,14 +65,15 @@ function GameHub({ account, password, onLogout, onRename }) {
 
       {/* 彈窗組件掛載 */}
       {showNotice && <NoticeModal onClose={() => setShowNotice(false)} />}
-      {showSettings && <SettingsModal account={account} password={password} onClose={() => setShowSettings(false)} onRename={onRename} />}
+      {showSettings && <SettingsModal account={account} password={password} onClose={() => setShowSettings(false)} onRename={onRename} onPasswordChange={onPasswordChange} />}
       
       {/* ✨ Enter 彈窗 */}
       {showEnterModal && (
-        <EnterVillageModal 
+        <EnterVillageModal
+          account={account}
           onClose={() => setShowEnterModal(false)}
-          onEnterSelf={() => { alert("進入自己的村莊"); setShowEnterModal(false); }}
-          onEnterOther={(code) => { alert(`傳送到村莊: ${code}`); setShowEnterModal(false); }}
+          onEnterSelf={() => {}}
+          onEnterOther={(village) => { setShowEnterModal(false); onEnterVillage(village); }}
         />
       )}
     </div>

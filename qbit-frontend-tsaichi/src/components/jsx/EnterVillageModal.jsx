@@ -1,94 +1,134 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 import '../css/EnterVillageModal.css';
 
-// 引入妳找好的兩張像素建築圖
-import homeImg from '../../assets/logout.png';
-import worldImg from '../../assets/world_pixel_icon.png';
+function EnterVillageModal({ account, onClose, onEnterSelf, onEnterOther }) {
+  const [inviteCode,    setInviteCode]    = useState('');
+  const [savedVillages, setSavedVillages] = useState([]);
+  const [selectedId,    setSelectedId]    = useState('');
+  const [loading,       setLoading]       = useState(false);
 
-function EnterVillageModal({ onClose, onEnterSelf, onEnterOther }) {
-  const [inviteCode, setInviteCode] = useState('');
-  const [selectedVillage, setSelectedVillage] = useState('');
+  const fetchVillages = () => {
+    if (!account) return;
+    fetch(`http://localhost:3001/api/student-villages?account=${encodeURIComponent(account)}`)
+      .then(r => r.json())
+      .then(data => { if (data.success) setSavedVillages(data.villages); })
+      .catch(() => {});
+  };
 
-  const savedVillages = [
-    { id: 'v1', name: '小明的技術村' },
-    { id: 'v2', name: 'MIS 學霸特區' },
-  ];
+  useEffect(() => { fetchVillages(); }, [account]);
+
+  const handleJoin = async () => {
+    if (!inviteCode.trim()) { alert('請輸入邀請碼'); return; }
+    setLoading(true);
+    try {
+      const res = await fetch('http://localhost:3001/api/village/join', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ account, inviteCode: inviteCode.trim() }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(`成功加入「${data.village.village_name}」！`);
+        setInviteCode('');
+        fetchVillages();
+      } else {
+        alert(data.message);
+      }
+    } catch {
+      alert('無法連線至伺服器');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleEnter = () => {
+    if (!selectedId) { alert('請選擇一個村莊'); return; }
+    const village = savedVillages.find(v => String(v.village_id) === String(selectedId));
+    if (village) onEnterOther(village);
+  };
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="teleport-card-container" onClick={(e) => e.stopPropagation()}>
-        
+      <div className="teleport-card-container" style={{ width: 900 }} onClick={e => e.stopPropagation()}>
+
         <div className="modal-header">
           <span className="header-pixel-dot"></span>
-          <h2 className="modal-title">SELECT DESTINATION</h2>
+          <h2 className="modal-title">VILLAGE PORTAL</h2>
           <button className="pixel-close-x" onClick={onClose}>×</button>
         </div>
 
         <div className="selection-wrapper">
-          {/* 左側：個人領地 */}
-          <div className="choice-box self-box" onClick={onEnterSelf}>
-            <div className="img-frame">
-              <img 
-                src={homeImg} 
-                className="pixel-building-img" 
-                alt="Home" 
-                style={{ width: '220px' }} /* ✨ 改這裡：調整左邊圖片寬度 */
-              />
-            </div>
+
+          {/* 1. 我的村莊 */}
+          <div className="choice-box">
             <div className="choice-info">
               <h3>我的村莊</h3>
               <p>HOME VILLAGE</p>
             </div>
-            <button className="action-btn go-btn">GO !</button>
+            <button className="action-btn go-btn" onClick={onEnterSelf}>
+              GO !
+            </button>
           </div>
 
           <div className="vertical-pixel-divider"></div>
 
-          {/* 右側：探訪他人 */}
-          <div className="choice-box other-box">
-            <div className="img-frame">
-              <img 
-                src={worldImg} 
-                className="pixel-building-img" 
-                alt="World" 
-                style={{ width: '120px' }} /* ✨ 改這裡：調整右邊圖片寬度 */
-              />
+          {/* 2. 加入村莊 */}
+          <div className="choice-box">
+            <div className="choice-info">
+              <h3>加入村莊</h3>
+              <p>JOIN VILLAGE</p>
             </div>
-            
             <div className="visit-form">
               <div className="pixel-field">
-                <label>村莊邀請碼 / INVITE CODE</label>
-                <input 
-                  type="text" 
-                  maxLength="8"
-                  placeholder="CODE..." 
+                <label>邀請碼 / INVITE CODE</label>
+                <input
+                  type="text"
+                  maxLength={6}
+                  placeholder="CODE..."
                   value={inviteCode}
-                  onChange={(e) => setInviteCode(e.target.value)}
+                  onChange={e => setInviteCode(e.target.value.toUpperCase())}
                 />
               </div>
+            </div>
+            <button
+              className="action-btn join-btn"
+              onClick={handleJoin}
+              disabled={loading || !inviteCode.trim()}
+            >
+              {loading ? '...' : 'JOIN'}
+            </button>
+          </div>
 
+          <div className="vertical-pixel-divider"></div>
+
+          {/* 3. 進入村莊 */}
+          <div className="choice-box">
+            <div className="choice-info">
+              <h3>進入村莊</h3>
+              <p>ENTER VILLAGE</p>
+            </div>
+            <div className="visit-form">
               <div className="pixel-field">
-                <label>選取村莊 / VILLAGE</label>
-                <select 
-                  value={selectedVillage} 
-                  onChange={(e) => setSelectedVillage(e.target.value)}
-                >
+                <label>已加入的村莊 / JOINED</label>
+                <select value={selectedId} onChange={e => setSelectedId(e.target.value)}>
                   <option value="">CHOOSE ONE...</option>
                   {savedVillages.map(v => (
-                    <option key={v.id} value={v.id}>{v.name}</option>
+                    <option key={v.village_id} value={v.village_id}>
+                      {v.village_name}
+                    </option>
                   ))}
                 </select>
               </div>
             </div>
-
-            <button 
-              className="action-btn visit-btn" 
-              onClick={() => onEnterOther(inviteCode || selectedVillage)}
-              disabled={!inviteCode && !selectedVillage}
+            <button
+              className="action-btn visit-btn"
+              onClick={handleEnter}
+              disabled={!selectedId}
             >
-              VISIT
+              ENTER
             </button>
           </div>
+
         </div>
       </div>
     </div>

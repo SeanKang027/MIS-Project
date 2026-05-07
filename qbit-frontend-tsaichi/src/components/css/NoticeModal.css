@@ -9,7 +9,7 @@
   
   /* 1. ✨ 最底層：草地森林背景 (background1.jpg) */
   background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), /* 稍微暗一點，讓羊皮紙突顯 */
-                    url('../../../assets/background1.jpg'); 
+                    url('../../../assets/backgrounds/background1.jpg'); 
   background-size: cover;
   background-position: center;
   

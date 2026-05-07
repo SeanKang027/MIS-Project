@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import './App.css'
-import bgImage from './assets/background1.jpg' 
+import bgImage from './assets/backgrounds/background1.jpg' 
 import titleImg from './assets/qbit_logo.png'  
 
 // 引入零件
@@ -9,12 +9,24 @@ import LoginModal from './components/jsx/LoginModal.jsx'
 import RegisterModal from './components/jsx/RegisterModal.jsx'
 import GameHub from './components/jsx/GameHub.jsx';
 import GameHubTeacher from './components/jsx/GameHubTeacher.jsx';
+import VillageScene from './components/jsx/VillageScene.jsx';
+import TeacherVillageScene from './components/jsx/TeacherVillageScene.jsx';
+import InfiniteVillageScene from './components/jsx/InfiniteVillageScene.jsx';
+import CreateDungeon   from './components/jsx/CreateDungeon.jsx';
+import DungeonScene    from './components/jsx/DungeonScene.jsx';
+import JoinPage        from './components/jsx/Kahoot/JoinPage.jsx';
+import KahootAnswerPage from './components/jsx/Kahoot/KahootAnswerPage.jsx';
+import TeacherPage     from './components/jsx/Kahoot/TeacherPage.jsx';
 
 function App() {
-  const [scene, setScene] = useState('START')
+  const [scene, setScene]           = useState('START')
   const [userAccount, setUserAccount] = useState('')
-  const [userRole, setUserRole] = useState('')
+  const [userRole, setUserRole]     = useState('')
   const [userPassword, setUserPassword] = useState('')
+  const [dungeons, setDungeons]           = useState([])
+  const [activeDungeon, setActiveDungeon] = useState(null)
+  const [kahootCode,    setKahootCode]    = useState('')
+  const [activeVillage, setActiveVillage] = useState(null)
 
   return (
     <div className="game-screen" style={{ backgroundImage: `url(${bgImage})` }}>
@@ -56,7 +68,92 @@ function App() {
           password={userPassword}
           onLogout={() => setScene('START')}
           onRename={(newAccount) => setUserAccount(newAccount)}
-          onEnterVillage={() => alert('啟動 Phaser 遊戲！')}
+          onPasswordChange={(newPw) => setUserPassword(newPw)}
+          onEnterVillage={(village) => { setActiveVillage(village); setScene('VILLAGE'); }}
+        />
+      )}
+
+      {scene === 'VILLAGE' && (
+        <VillageScene
+          account={userAccount}
+          village={activeVillage}
+          onBack={() => setScene('GAME_HUB')}
+          onEnterBuilding={(id) => { if (id === 'door') setScene('INFINITE_VILLAGE'); }}
+        />
+      )}
+
+      {scene === 'INFINITE_VILLAGE' && (
+        <InfiniteVillageScene
+          account={userAccount}
+          village={activeVillage}
+          dungeons={dungeons}
+          isTeacher={userRole === 'teacher'}
+          onBack={() => setScene(userRole === 'teacher' ? 'TEACHER_VILLAGE' : 'VILLAGE')}
+          onEnterDungeon={(dungeon) => {
+            setActiveDungeon(dungeon);
+            if (dungeon.type === 'BOSS') {
+              setScene(userRole === 'teacher' ? 'KAHOOT_TEACHER' : 'KAHOOT_JOIN');
+            } else {
+              setScene('DUNGEON'); // MONSTER pipe
+            }
+          }}
+        />
+      )}
+
+      {scene === 'TEACHER_VILLAGE' && (
+        <TeacherVillageScene
+          account={userAccount}
+          village={activeVillage}
+          onBack={() => setScene('GAME_HUB_TEACHER')}
+          onEnterBuilding={(id) => {
+            if (id === 'door')     setScene('INFINITE_VILLAGE');
+            if (id === 'generate') setScene('CREATE_DUNGEON');
+          }}
+        />
+      )}
+
+      {scene === 'CREATE_DUNGEON' && (
+        <CreateDungeon
+          onBack={() => setScene('TEACHER_VILLAGE')}
+          dungeons={dungeons}
+          onCreateDungeon={(dungeon) => {
+            setDungeons(prev => [...prev, dungeon]);
+            setScene('TEACHER_VILLAGE');
+          }}
+        />
+      )}
+
+      {/* MONSTER 地下城（單人答題） */}
+      {scene === 'DUNGEON' && (
+        <DungeonScene
+          dungeon={activeDungeon}
+          account={userAccount}
+          onBack={() => setScene('INFINITE_VILLAGE')}
+          onComplete={() => setScene('INFINITE_VILLAGE')}
+        />
+      )}
+
+      {/* 學生加入 Kahoot */}
+      {scene === 'KAHOOT_JOIN' && (
+        <JoinPage
+          onJoin={(code) => { setKahootCode(code); setScene('KAHOOT'); }}
+          onBack={() => setScene('INFINITE_VILLAGE')}
+        />
+      )}
+
+      {/* 學生答題 */}
+      {scene === 'KAHOOT' && (
+        <KahootAnswerPage
+          code={kahootCode}
+          onBack={() => setScene('INFINITE_VILLAGE')}
+        />
+      )}
+
+      {/* 教師主持 Kahoot */}
+      {scene === 'KAHOOT_TEACHER' && (
+        <TeacherPage
+          setId={activeDungeon?.setId}
+          onBack={() => setScene('INFINITE_VILLAGE')}
         />
       )}
 
@@ -66,6 +163,8 @@ function App() {
           password={userPassword}
           onLogout={() => setScene('START')}
           onRename={(newAccount) => setUserAccount(newAccount)}
+          onPasswordChange={(newPw) => setUserPassword(newPw)}
+          onEnterVillage={(village) => { setActiveVillage(village); setScene('TEACHER_VILLAGE'); }}
         />
       )}
 

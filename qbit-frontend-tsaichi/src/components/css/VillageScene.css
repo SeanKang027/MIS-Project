@@ -1,0 +1,121 @@
+.village-scene-layer {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.village-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  z-index: 1;
+}
+
+.village-objects-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.teacher-village-back-btn {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-family: 'Cubic 11', 'Courier New', monospace;
+  font-size: 14px;
+  font-weight: bold;
+  color: #1a1a2e;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  transition: opacity 0.15s;
+}
+
+.teacher-village-back-btn:hover {
+  opacity: 0.8;
+}
+
+.dungeon-prompt {
+  position: absolute;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(20, 10, 40, 0.88);
+  border: 2px solid rgba(160, 100, 255, 0.8);
+  border-radius: 12px;
+  padding: 14px 28px;
+  text-align: center;
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 0 20px rgba(140, 80, 255, 0.4);
+}
+
+.dungeon-prompt-name {
+  margin: 0;
+  font-family: 'Cubic 11', monospace;
+  font-size: 18px;
+  font-weight: bold;
+  color: #e8d5ff;
+}
+
+.dungeon-prompt-info {
+  margin: 0;
+  font-family: 'Cubic 11', monospace;
+  font-size: 13px;
+  color: #b89fd4;
+}
+
+.dungeon-prompt-btn {
+  margin-top: 6px;
+  padding: 8px 28px;
+  background: rgba(140, 80, 255, 0.75);
+  border: 2px solid rgba(200, 150, 255, 0.9);
+  border-radius: 8px;
+  font-family: 'Cubic 11', monospace;
+  font-size: 15px;
+  font-weight: bold;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.dungeon-prompt-btn:hover {
+  background: rgba(160, 100, 255, 0.9);
+}
+
+.village-account-badge {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 12px;
+  padding: 10px 24px;
+  font-family: 'Cubic 11', 'Courier New', monospace;
+  font-size: 16px;
+  font-weight: bold;
+  color: #1a1a2e;
+  z-index: 100;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}

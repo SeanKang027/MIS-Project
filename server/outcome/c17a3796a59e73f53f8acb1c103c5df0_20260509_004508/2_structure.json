@@ -1,0 +1,214 @@
+{
+  "course_title": "密碼學導論：解鎖完美機密的奧秘",
+  "dungeon_theme": "歡迎來到「密文堡壘」！身為一名新晉密碼學徒，你的任務是穿越這座充滿古老謎團與現代挑戰的要塞。每道關卡都將考驗你對訊息加密與解密的理解。你必須學習如何構建堅不可摧的防線，抵禦狡猾的竊聽者（如：奧斯卡）的入侵。從古典的替換密碼到理論上無懈可擊的完美機密加密，你將逐步掌握守護數位世界秘密的藝術，最終成為一名真正的密碼大師！",
+  "knowledge_points": [
+    {
+      "concept": "密碼學 (Cryptography)",
+      "definition": "一門保護訊息安全，使其不被未經授權者讀取、理解或竄改的技術和科學。"
+    },
+    {
+      "concept": "現代密碼學 (Modern Cryptography)",
+      "definition": "基於嚴謹數學原理、形式化安全定義和數學證明來設計密碼方案的學科。"
+    },
+    {
+      "concept": "後量子密碼學 (Post-quantum Cryptography)",
+      "definition": "研究和開發旨在抵禦未來強大量子電腦攻擊的密碼學算法，以確保長期資訊安全。"
+    },
+    {
+      "concept": "完美機密加密 (Perfectly Secret Encryption)",
+      "definition": "一種理論上最安全的加密方案，即使攻擊者擁有無限的計算能力，也無法從密文中獲得任何關於原始明文的新資訊。"
+    },
+    {
+      "concept": "密碼 (Cipher)",
+      "definition": "將明文轉換為密文（加密），或將密文轉換回明文（解密）的算法或系統。"
+    },
+    {
+      "concept": "加密 (Encryption)",
+      "definition": "將原始可讀訊息（明文）轉換為無法直接理解的形式（密文）的過程，目的是保護其機密性。"
+    },
+    {
+      "concept": "解密 (Decryption)",
+      "definition": "將經過加密的密文轉換回原始可讀訊息（明文）的過程，需要使用正確的密鑰。"
+    },
+    {
+      "concept": "明文 (Plaintext)",
+      "definition": "未經加密處理的原始、可讀的訊息內容。"
+    },
+    {
+      "concept": "密文 (Ciphertext)",
+      "definition": "經過加密處理後，無法直接理解的訊息形式。"
+    },
+    {
+      "concept": "密鑰 (Key)",
+      "definition": "用於加密和解密過程的一串秘密資訊，確保只有擁有密鑰的人才能正確地加密或解密訊息。"
+    },
+    {
+      "concept": "訊息空間 (Message Space M)",
+      "definition": "一個加密方案中所有可能被加密的原始明文訊息的集合。"
+    },
+    {
+      "concept": "密鑰空間 (Key Space K)",
+      "definition": "一個加密方案中所有可能被用作密鑰的秘密資訊的集合。"
+    },
+    {
+      "concept": "密文空間 (Ciphertext Space C)",
+      "definition": "一個加密方案中所有可能由加密過程產生的密文的集合。"
+    },
+    {
+      "concept": "古典密碼 (Classical Ciphers)",
+      "definition": "指在現代電腦和複雜數學理論出現之前，以手動或簡單機械方式實施的加密方法，例如凱薩密碼。"
+    },
+    {
+      "concept": "密碼分析 (Cryptanalysis)",
+      "definition": "研究如何在不知道密鑰的情況下，破解密碼系統，或從密文中推導出明文、密鑰或其他敏感資訊的方法。"
+    },
+    {
+      "concept": "凱薩密碼 (Caesar's Cipher)",
+      "definition": "一種最簡單的替換密碼，將明文中的每個字母替換為字母表中固定數量（例如向後移動3位）的另一個字母，並循環處理。"
+    },
+    {
+      "concept": "位移密碼 (Shift Cipher)",
+      "definition": "凱薩密碼的推廣形式，其中字母位移的數量（即密鑰k）是可以變化的，而非固定為3。"
+    },
+    {
+      "concept": "暴力破解攻擊 (Brute-force Attack)",
+      "definition": "一種密碼分析方法，通過系統地嘗試所有可能的密鑰，直到找到正確的密鑰來解密密文。"
+    },
+    {
+      "concept": "足夠密鑰空間原則 (Sufficient Key-space Principle)",
+      "definition": "一個安全的加密方案必須擁有足夠大的密鑰空間，以使得暴力破解攻擊在計算上幾乎不可能成功。"
+    },
+    {
+      "concept": "單字母替換密碼 (Mono-alphabetic Substitution Cipher)",
+      "definition": "一種替換密碼，其中明文中的每個字母都對應一個獨特的密文字母，這種對應關係是任意的但必須是一對一的（確保可逆）。"
+    },
+    {
+      "concept": "字母頻率分析 (Letter-frequency Analysis)",
+      "definition": "一種古典密碼分析技術，通過分析密文中各字母出現的頻率，與自然語言中字母的已知頻率分佈進行比較，從而推斷密鑰或解密訊息。"
+    },
+    {
+      "concept": "維吉尼亞密碼 (Vigenère Cipher)",
+      "definition": "一種多字母替換密碼，使用一個較短的關鍵詞作為密鑰，根據關鍵詞的每個字母輪流應用不同的凱薩密碼來加密明文，旨在抵抗字母頻率分析。"
+    },
+    {
+      "concept": "卡西斯基法 (Kasiski's Method)",
+      "definition": "一種用於破解維吉尼亞密碼的密碼分析方法，通過尋找密文中重複的字母序列，並分析它們之間距離的最大公約數，來推測密鑰的長度。"
+    },
+    {
+      "concept": "形式化定義 (Formal Definitions)",
+      "definition": "現代密碼學的第一個原則，要求清晰、數學化地定義密碼學概念（如加密方案）及其安全目標，以便進行嚴格的分析和比較。"
+    },
+    {
+      "concept": "精確假設 (Precise Assumptions)",
+      "definition": "現代密碼學的第二個原則，指密碼方案的安全性通常基於某些尚未被嚴格證明但被廣泛相信為真實的數學難題（如離散對數難題）的困難性。"
+    },
+    {
+      "concept": "安全證明 (Proofs of Security)",
+      "definition": "現代密碼學的第三個原則，指基於形式化定義和精確假設，使用數學方法嚴格證明一個密碼方案確實滿足其所宣稱的安全目標。"
+    },
+    {
+      "concept": "對稱密鑰加密 (Symmetric-key Encryption)",
+      "definition": "一種加密方案，加密和解密使用相同的秘密密鑰。也被稱為私鑰密碼學。"
+    },
+    {
+      "concept": "公開密鑰加密 (Public-key Encryption)",
+      "definition": "一種加密方案，加密和解密使用不同密鑰（一個公開密鑰用於加密，一個私人密鑰用於解密）。也被稱為非對稱密鑰密碼學。"
+    },
+    {
+      "concept": "數位簽章 (Digital Signature)",
+      "definition": "一種密碼學機制，用於驗證訊息的完整性（未被竄改）和發送者的身份，提供不可否認性。"
+    },
+    {
+      "concept": "基於身份的加密 (Identity-based Encryption, IBE)",
+      "definition": "一種公開密鑰加密方案，允許用戶的公開密鑰直接從其公開的身份資訊（如電子郵件地址）中導出。"
+    },
+    {
+      "concept": "安全定義 (Security Definition)",
+      "definition": "描述一個密碼方案在特定攻擊模型下所能達到的安全等級和屬性的形式化描述。"
+    },
+    {
+      "concept": "安全保證 (Security Guarantee)",
+      "definition": "一個密碼方案旨在防止攻擊者實現的目標，例如保護訊息機密性、防止密鑰被恢復等。"
+    },
+    {
+      "concept": "威脅模型 (Threat Model)",
+      "definition": "描述攻擊者在密碼系統中被假定擁有的能力和可以執行的行動，用於評估方案的安全性。"
+    },
+    {
+      "concept": "僅密文攻擊 (Ciphertext-only Attack)",
+      "definition": "攻擊者只能觀察到密文，並嘗試從中獲取明文或密鑰資訊，是最基本的攻擊模型。"
+    },
+    {
+      "concept": "已知明文攻擊 (Known-plaintext Attack)",
+      "definition": "攻擊者擁有一些明文-密文對（這些對是使用相同密鑰加密的），並嘗試從中推導出密鑰或解密其他密文。"
+    },
+    {
+      "concept": "選擇明文攻擊 (Chosen-plaintext Attack)",
+      "definition": "攻擊者可以選擇任意明文並獲得其對應的密文，目標是推導出密鑰或破解加密方案。"
+    },
+    {
+      "concept": "選擇密文攻擊 (Chosen-ciphertext Attack)",
+      "definition": "攻擊者可以選擇任意密文並獲得其解密結果（除了挑戰密文本身），目標是破解加密方案。"
+    },
+    {
+      "concept": "離散對數假設 (Discrete Logarithm Assumption, DL)",
+      "definition": "在一個乘法群中，給定一個生成元g和g的某個x次冪g^x，在計算上難以從g^x中找出x。許多公開密鑰密碼系統基於此假設。"
+    },
+    {
+      "concept": "計算迪菲-赫爾曼假設 (Computational Diffie-Hellman Assumption, CDH)",
+      "definition": "在一個乘法群中，給定g、g^a和g^b，在計算上難以計算出g^(ab)。比DL假設更強。"
+    },
+    {
+      "concept": "可證明安全 (Provable Security)",
+      "definition": "透過嚴格的數學證明，基於特定的安全定義和數學假設，來證明一個密碼學方案的安全性。"
+    },
+    {
+      "concept": "現實世界安全 (Real-World Security)",
+      "definition": "密碼方案在實際應用中抵抗各種攻擊的能力，可能受到實作錯誤、旁通道攻擊等非理論因素的影響。"
+    },
+    {
+      "concept": "完美正確性 (Perfect Correctness)",
+      "definition": "指一個加密方案能夠確保，使用正確的密鑰對任何有效密文進行解密，總能完美無誤地恢復出原始的明文。"
+    },
+    {
+      "concept": "完美不可區分性 (Perfect Indistinguishability)",
+      "definition": "一種形式化的安全定義，要求攻擊者無法區分兩個不同但長度相同的明文的加密結果，即使給予密文也無法判斷是哪一個明文。"
+    },
+    {
+      "concept": "一次性密碼本 (One-Time Pad, OTP)",
+      "definition": "一種基於XOR運算且密鑰與明文等長的加密方案，每個密鑰只能使用一次，並且密鑰是完全隨機的。它是唯一已知能實現完美機密性的加密方案。"
+    },
+    {
+      "concept": "互斥或運算 (XOR Operation)",
+      "definition": "一種二元邏輯運算，當兩個輸入位元（或數字）不同時輸出1，相同時輸出0。在密碼學中常用于加密，如一次性密碼本。"
+    },
+    {
+      "concept": "香農定理 (Shannon's Theorem)",
+      "definition": "描述完美機密加密方案的必要條件，例如密鑰空間的大小必須大於或等於訊息空間的大小。"
+    },
+    {
+      "concept": "統計安全 (Statistical Security)",
+      "definition": "指密碼方案即使在攻擊者擁有無限計算能力（不受時間或資源限制）的假設下，依然能夠保持安全的特性。"
+    },
+    {
+      "concept": "計算安全 (Computational Security)",
+      "definition": "指密碼方案在攻擊者擁有有限（通常是多項式時間）計算能力的假設下，在計算上難以被破解。這是現代密碼學的普遍目標。"
+    },
+    {
+      "concept": "通信模型 (Communication Model)",
+      "definition": "描述資訊從發送方（如Alice）通過不安全通道（如網路）傳輸到接收方（如Bob）的過程，其中存在潛在的竊聽者（如Oscar）。"
+    },
+    {
+      "concept": "竊聽者/攻擊者 (Eavesdropper/Adversary)",
+      "definition": "試圖在未經授權的情況下，秘密監聽或竊取通信內容的第三方，是密碼學需要防範的對象。"
+    },
+    {
+      "concept": "無限計算能力 (Unbounded Power)",
+      "definition": "理論上，攻擊者擁有不受任何時間或計算資源限制的能力，可以執行任意複雜的計算。這是統計安全假設的前提。"
+    },
+    {
+      "concept": "機率多項式時間攻擊者 (Probabilistic Polynomial-Time Adversary, PPT)",
+      "definition": "指攻擊者擁有的計算能力受到多項式時間的限制，且在計算過程中可以利用隨機性。這是計算安全假設下對攻擊者的標準模型。"
+    }
+  ]
+}

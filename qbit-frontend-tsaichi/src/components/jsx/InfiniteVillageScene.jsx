@@ -44,22 +44,34 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
 
   useEffect(() => { dungeonsRef.current = dungeons; }, [dungeons]);
 
-  // 進場時從後端拉最新地下城列表
+  // 進場時從後端拉最新地下城列表，並強制最小間距防止重疊
   useEffect(() => {
     fetch('http://localhost:5001/api/dungeons')
       .then(r => r.json())
       .then(data => {
-        if (data.success && data.dungeons.length > 0) {
-          dungeonsRef.current = data.dungeons;
-        }
+        if (!data.success || data.dungeons.length === 0) return;
+
+        // 按 worldX 排序後，確保相鄰水管至少 900px 間距
+        const MIN_GAP = 450;
+        const sorted = [...data.dungeons].sort((a, b) => a.worldX - b.worldX);
+        let prevX = 800;
+        const spaced = sorted.map((d, i) => {
+          const x = i === 0 ? Math.max(d.worldX, 800) : Math.max(d.worldX, prevX + MIN_GAP);
+          prevX = x;
+          return { ...d, worldX: x };
+        });
+
+        dungeonsRef.current = spaced;
       })
       .catch(() => {});
   }, []);
 
   useEffect(() => {
-    const { W, H } = getViewportSize();
-    const GROUND_Y = H * GROUND_RATIO;
-    const WORLD_W  = 999999;
+    const { W, H }  = getViewportSize();
+    const GROUND_Y  = H * GROUND_RATIO;
+    const WORLD_W   = 999999;
+    const DESIGN_H  = 810;                  // 設計基準高度
+    const SR        = H / DESIGN_H;         // scaleRatio：所有 px 偏移與 scale 乘上此值
 
     let lastDir    = 'Right';
     let stepTimer  = 0;
@@ -86,9 +98,12 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
     }
 
     function addPipeSprite(d) {
-      const sprite = this.add.image(d.worldX, GROUND_Y + 75, d.pipeKey);
+      const isBoss = d.type === 'BOSS';
+      const scale  = isBoss ? 0.50 : 0.38;   // 0.62*0.8≈0.50
+      // BOSS 管更大，MONSTER 管較小；Y 向下偏移讓水管插入地面
+      const sprite = this.add.image(d.worldX, GROUND_Y + 80 * SR, d.pipeKey);
       sprite.setOrigin(0.5, 1);
-      sprite.setScale(0.45);
+      sprite.setScale(scale * 2 * SR);
       sprite.setDepth(0);
 
       if (isTeacher) {
@@ -107,16 +122,16 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
         .setScrollFactor(0)
         .setTileScale(bgScale, bgScale);
 
-      const start = this.add.image(DOOR_X, GROUND_Y + 120, 'start');
+      const start = this.add.image(DOOR_X, GROUND_Y + 130 * SR, 'start');
       start.setOrigin(0.5, 1);
-      start.setScale(260 / 880);
+      start.setScale((260 / 880) * SR);
 
       this.cameras.main.setBounds(0, 0, WORLD_W + W, H);
 
       if (!isTeacher) {
         this.physics.world.setBounds(DOOR_X + 80, -99999, WORLD_W, 999999);
-        this.player = this.physics.add.sprite(PLAYER_START_X, GROUND_Y - 20, 'rightStatic');
-        this.player.setScale(PLAYER_SCALE);
+        this.player = this.physics.add.sprite(PLAYER_START_X, GROUND_Y - 20 * SR, 'rightStatic');
+        this.player.setScale(PLAYER_SCALE * SR);
         this.player.setCollideWorldBounds(true);
         this.player.setDepth(10);
         this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
@@ -202,7 +217,7 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
-      <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+      <div ref={containerRef} className="phaser-fill" style={{ width: '100%', height: '100%' }} />
 
       {/* 左上角 EXIT */}
       <button

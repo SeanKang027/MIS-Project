@@ -49,6 +49,13 @@ function CreateDungeon({ onBack, onCreateDungeon, dungeons = [] }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || '出題失敗');
 
+      // 從 DB 抓最大 worldX，確保不重疊（不依賴 session 內的 dungeons.length）
+      const dbRes = await fetch('http://localhost:5001/api/dungeons');
+      const dbData = await dbRes.json();
+      const existing = dbData.dungeons ?? [];
+      const maxX = existing.length > 0 ? Math.max(...existing.map(d => d.worldX)) : 200;
+      const nextX = maxX + 800;   // BOSS 管比較大，間距拉到 800
+
       // 選隨機 pipe
       const pool = type === 'BOSS' ? RED_PIPES : GREEN_PIPES;
       const pipe = pool[Math.floor(Math.random() * pool.length)];
@@ -58,10 +65,10 @@ function CreateDungeon({ onBack, onCreateDungeon, dungeons = [] }) {
         name:          dungeonName.trim(),
         type,
         questionCount: Number(questionCount),
-        setId:         data.setId,   // AI 出題後的題目集 ID
+        setId:         data.setId,
         pipeImg:       pipe.img,
         pipeKey:       pipe.key,
-        worldX:        800 + dungeons.length * 600,
+        worldX:        nextX,
       };
 
       // 存到後端

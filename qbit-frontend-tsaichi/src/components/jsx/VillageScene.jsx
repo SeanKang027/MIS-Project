@@ -18,11 +18,11 @@ function VillageScene({ account, village, onBack, onEnterBuilding }) {
   const [showStudents,    setShowStudents]    = useState(false);
 
   const buildings = [
-    { id: 'exit',    img: exitImg,    label: 'Exit',    left: '8%',  top: '60%', width: '20%' },
-    { id: 'door',    img: doorImg,    label: 'Door',    left: '38%', top: '9%',  width: '27%', ghost: true },
-    { id: 'memory',  img: memoryImg,  label: 'Memory',  left: '6%',  top: '25%', width: '24%' },
-    { id: 'notify',  img: notifyImg,  label: 'Notice',  left: '74%', top: '20%', width: '24%' },
-    { id: 'student', img: studentImg, label: 'Student', left: '74%', top: '65%', width: '25%' },
+    { id: 'exit',    img: exitImg,    label: 'Exit',    left: '8%',  top: 'calc(60% + 20px)', width: '20%' },
+    { id: 'door',    img: doorImg,    label: 'Door',    left: '38%', top: '9%',               width: '27%', ghost: true },
+    { id: 'memory',  img: memoryImg,  label: 'Memory',  left: '6%',  top: 'calc(25% + 20px)', width: '24%' },
+    { id: 'notify',  img: notifyImg,  label: 'Notice',  left: '74%', top: 'calc(20% + 20px)', width: '24%' },
+    { id: 'student', img: studentImg, label: 'Student', left: '74%', top: 'calc(65% + 20px)', width: '25%' },
   ];
 
   const handleNear  = useCallback((id) => setNearBuilding(id),  []);

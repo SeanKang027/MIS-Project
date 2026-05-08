@@ -102,7 +102,7 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
   // ── Phaser ─────────────────────────────────────────────
   useEffect(() => {
     const { W, H } = getViewportSize();
-    const GY  = H * MONSTER_GROUND;  // 怪物用
+    const GY        = H * MONSTER_GROUND;  // 怪物用
     const PY  = H * PLAYER_GROUND;   // player 用
     const slotX = (slot) => MONSTER_START + slot * MONSTER_GAP;
 
@@ -312,7 +312,7 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
 
       {/* Phaser canvas */}
-      <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+      <div ref={containerRef} className="phaser-fill" style={{ width: '100%', height: '100%' }} />
 
       {/* EXIT 按鈕 */}
       <button onClick={onBack} style={{

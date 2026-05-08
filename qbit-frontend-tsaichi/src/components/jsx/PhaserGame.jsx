@@ -30,11 +30,20 @@ function parseWidthPx(val, containerW) {
   return parseInt(val, 10);
 }
 
+// 解析 '60%' 或 'calc(60% + 20px)' 為像素值
+function parseTopY(topStr, H) {
+  if (typeof topStr === 'string' && topStr.startsWith('calc(')) {
+    const m = topStr.match(/calc\(\s*([\d.]+)%\s*\+\s*([\d.]+)px\s*\)/);
+    if (m) return (parseFloat(m[1]) / 100) * H + parseFloat(m[2]);
+  }
+  return (parseFloat(topStr) / 100) * H;
+}
+
 function calcBuildingPositions(buildings, W, H) {
   return buildings.map(b => ({
     id: b.id,
     x: (parseFloat(b.left) / 100) * W + parseWidthPx(b.width, W) / 2,
-    y: (parseFloat(b.top)  / 100) * H + parseWidthPx(b.width, W) * 0.4,
+    y: parseTopY(b.top, H) + parseWidthPx(b.width, W) * 0.4,
   }));
 }
 
@@ -53,7 +62,7 @@ function PhaserGame({ buildings, onNearBuilding, onLeaveBuilding }) {
     const createGame = () => {
       if (!containerRef.current) return;
 
-      const { W, H }    = getViewportSize();
+      const { W, H } = getViewportSize();
       const scaleFactor = W / DESIGN_W;
       const playerScale = BASE_SCALE * scaleFactor;
       const proximity   = BASE_PROX  * scaleFactor;
@@ -171,6 +180,7 @@ function PhaserGame({ buildings, onNearBuilding, onLeaveBuilding }) {
   return (
     <div
       ref={containerRef}
+      className="phaser-fill"
       style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 20, pointerEvents: 'none' }}
     />
   );

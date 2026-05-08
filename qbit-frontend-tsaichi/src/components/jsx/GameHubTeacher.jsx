@@ -19,42 +19,10 @@ function GameHubTeacher({ account, password, onLogout, onRename, onPasswordChang
 
   // 教師端：僅保留左側三個核心物件
   const buildings = [
-    { 
-      id: 'logout', 
-      img: logoutImg, 
-      label: 'LogOut', 
-      action: onLogout, 
-      left: '-5%', 
-      top: '42%', 
-      width: '400px' 
-    },
-    { 
-      id: 'training', 
-      img: enterImg, 
-      label: 'Training Manager', // 教師端標籤改為管理導向
-      action: () => setShowVillageModal(true),
-      left: '30%', 
-      top: '21%', 
-      width: '200px' 
-    },
-    {
-      id: 'notice',
-      img: notifyImg,
-      label: 'Notice Board',
-      action: () => setShowNotice(true),
-      left: '58%',
-      top: '30%',
-      width: '250px'
-    },
-    {
-      id: 'shop',
-      img: shopImg,
-      label: 'Shop',
-      action: () => alert('商店開啟'),
-      left: '80%',
-      top: '42%',
-      width: '250px',
-    },
+    { id: 'logout',   img: logoutImg, label: 'LogOut',           action: onLogout,                        left: '-5%', top: '42%', width: '28%' },
+    { id: 'training', img: enterImg,  label: 'Training Manager', action: () => setShowVillageModal(true), left: '30%', top: '21%', width: '14%' },
+    { id: 'notice',   img: notifyImg, label: 'Notice Board',     action: () => setShowNotice(true),       left: '58%', top: '30%', width: '17%' },
+    { id: 'shop',     img: shopImg,   label: 'Shop',             action: () => alert('商店開啟'),          left: '80%', top: '42%', width: '17%' },
   ];
 
   return (
@@ -79,16 +47,16 @@ function GameHubTeacher({ account, password, onLogout, onRename, onPasswordChang
             <div 
               key={b.id}
               className={`interactive-building ${hoveredBuilding === b.id ? 'is-scaling' : ''}`}
-              style={{ left: b.left, top: b.top }}
+              style={{ left: b.left, top: b.top, width: b.width }}
               onMouseEnter={() => setHoveredBuilding(b.id)}
               onMouseLeave={() => setHoveredBuilding(null)}
               onClick={b.action}
             >
-              <img 
-                src={b.img} 
-                className="building-sprite" 
-                style={{ width: b.width }} 
-                alt={b.label} 
+              <img
+                src={b.img}
+                className="building-sprite"
+                style={{ width: '100%' }}
+                alt={b.label}
               />
               {hoveredBuilding === b.id && (
                 <div className="building-tooltip">{b.label}</div>

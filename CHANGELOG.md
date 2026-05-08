@@ -1,6 +1,29 @@
 # CHANGELOG
 
-## [2026-05-09] — 後端整合、學生管理、公告系統、RWD 修正
+## [2026-05-09] — 後端整合、學生管理、公告系統、RWD 修正、戶外地圖補強
+
+---
+
+### Bug 修正（追加）
+
+#### 教師端 Kahoot 結束後主畫面貼圖位移
+- `GameHubTeacher.jsx` 建築物寬度 `px` → `%`，`width` 從 `<img>` 移至外層 `<div>`
+
+#### 戶外地圖物件位置與比例隨視窗大小變動
+- 引入 `SR = H / 810`（scaleRatio），水管 / 旗幟 / 角色的 Y 偏移與 scale 全部乘上 `SR`，確保任何視窗尺寸下比例一致
+
+#### CSS canvas override 影響 Kahoot MonsterScene
+- `.game-viewport canvas` 改為 `.phaser-fill canvas`，只針對全螢幕 Phaser 場景，不影響 Kahoot 怪物 canvas
+
+#### CreateDungeon 地下城位置重疊
+- 建立地下城前查詢 DB 最大 `worldX`，新地下城放在 `maxX + 800`
+
+### 調整（追加）
+
+- 紅色（BOSS）水管顯示比例 > 綠色（MONSTER）水管，各自按 `SR` 縮放
+- VillageScene 非大門建築下移 `calc(X% + 20px)`
+- `PhaserGame.jsx` 新增 `parseTopY()` 支援 `calc()` 格式 top 值
+- 水管最小間距 450px，按 worldX 排序後自動補足
 
 ---
 

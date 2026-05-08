@@ -9,7 +9,7 @@ function LoginModal({ onConfirm, onBack }) {
   const handleConfirm = async () => {
     if (!account || !password) return alert("請填寫完整資訊");
     try {
-      const response = await axios.post('http://localhost:3001/api/login', { account, password });
+      const response = await axios.post('http://localhost:5001/api/login', { account, password });
       if (response.data.success) {
         onConfirm({ account: response.data.account, role: response.data.role, password });
       }

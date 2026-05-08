@@ -14,7 +14,7 @@ function SettingsModal({ account, password, onClose, onRename, onPasswordChange 
   const handleRename = async () => {
     if (!newName || newName.trim() === account) return;
     try {
-      const response = await axios.post('http://localhost:3001/api/rename', {
+      const response = await axios.post('http://localhost:5001/api/rename', {
         account,
         newAccount: newName.trim(),
       });
@@ -32,7 +32,7 @@ function SettingsModal({ account, password, onClose, onRename, onPasswordChange 
     if (newPw !== confirmPw)  { alert('新密碼與確認密碼不一致'); return; }
     if (newPw.length < 6)     { alert('新密碼至少 6 位數'); return; }
     try {
-      const response = await axios.post('http://localhost:3001/api/change-password', {
+      const response = await axios.post('http://localhost:5001/api/change-password', {
         account,
         currentPassword: currentPw,
         newPassword: newPw,

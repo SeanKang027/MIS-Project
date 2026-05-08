@@ -98,3 +98,46 @@
   display: flex;
   justify-content: center;
 }
+
+/* 單則公告 */
+.notice-item {
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed #aaa;
+}
+
+.notice-item:last-child {
+  border-bottom: none;
+}
+
+.notice-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.notice-sender {
+  font-size: 12px;
+  font-weight: bold;
+  color: #333;
+}
+
+.notice-village {
+  font-size: 11px;
+  color: #555;
+}
+
+.notice-date {
+  font-size: 11px;
+  color: #888;
+  margin-left: auto;
+}
+
+.notice-text {
+  margin: 0;
+  font-size: 13px;
+  color: #222;
+  line-height: 1.7;
+}

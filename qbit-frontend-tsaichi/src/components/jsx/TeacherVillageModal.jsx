@@ -10,7 +10,7 @@ function TeacherVillageModal({ account, onClose, onEnterVillage }) {
 
   // 拉取該教師已建立的村莊
   const fetchVillages = () => {
-    fetch(`http://localhost:3001/api/villages?account=${encodeURIComponent(account)}`)
+    fetch(`http://localhost:5001/api/villages?account=${encodeURIComponent(account)}`)
       .then(r => r.json())
       .then(data => { if (data.success) setVillages(data.villages); })
       .catch(() => {});
@@ -22,7 +22,7 @@ function TeacherVillageModal({ account, onClose, onEnterVillage }) {
     if (!villageName.trim()) { alert('請輸入村莊名稱'); return; }
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:3001/api/village', {
+      const res = await fetch('http://localhost:5001/api/village', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({ account, villageName }),

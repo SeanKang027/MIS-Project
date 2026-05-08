@@ -17,7 +17,7 @@ function RegisterModal({ onSignUpSuccess, onBack }) {
 
     try {
       // 2. 發送 POST 請求到後端 API (Node.js/Express)
-      const response = await axios.post('http://localhost:3001/api/register', {
+      const response = await axios.post('http://localhost:5001/api/register', {
         account: account,
         password: password,
         role: role

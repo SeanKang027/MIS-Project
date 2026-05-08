@@ -17,10 +17,10 @@ function GameHub({ account, password, onLogout, onRename, onPasswordChange, onEn
   const [hoveredBuilding, setHoveredBuilding] = useState(null);
 
   const buildings = [
-    { id: 'logout', img: logoutImg, label: 'LogOut', action: onLogout, left: '-5%', top: '42%', width: '400px' },
-    { id: 'enter', img: enterImg, label: 'Enter', action: () => setShowEnterModal(true), left: '30%', top: '21%', width: '200px' }, // ✨ 改為打開彈窗
-    { id: 'notify', img: notifyImg, label: 'Notice', action: () => setShowNotice(true), left: '58%', top: '30%', width: '250px' },
-    { id: 'shop', img: shopImg, label: 'Shop', action: () => alert("商店開啟"), left: '80%', top: '42%', width: '250px' },
+    { id: 'logout', img: logoutImg, label: 'LogOut', action: onLogout, left: '-5%', top: '42%', width: '28%' },
+    { id: 'enter',  img: enterImg,  label: 'Enter',  action: () => setShowEnterModal(true), left: '30%', top: '21%', width: '14%' },
+    { id: 'notify', img: notifyImg, label: 'Notice', action: () => setShowNotice(true), left: '58%', top: '30%', width: '17%' },
+    { id: 'shop',   img: shopImg,   label: 'Shop',   action: () => alert("商店開啟"), left: '80%', top: '42%', width: '17%' },
   ];
 
   return (
@@ -44,16 +44,16 @@ function GameHub({ account, password, onLogout, onRename, onPasswordChange, onEn
             <div 
               key={b.id}
               className={`interactive-building ${hoveredBuilding === b.id ? 'is-scaling' : ''}`}
-              style={{ left: b.left, top: b.top }}
+              style={{ left: b.left, top: b.top, width: b.width }}
               onMouseEnter={() => setHoveredBuilding(b.id)}
               onMouseLeave={() => setHoveredBuilding(null)}
               onClick={b.action}
             >
-              <img 
-                src={b.img} 
-                className="building-sprite" 
-                style={{ width: b.width }} 
-                alt={b.label} 
+              <img
+                src={b.img}
+                className="building-sprite"
+                style={{ width: '100%' }}
+                alt={b.label}
               />
               {hoveredBuilding === b.id && (
                 <div className="building-tooltip">{b.label}</div>
@@ -64,7 +64,7 @@ function GameHub({ account, password, onLogout, onRename, onPasswordChange, onEn
       </div>
 
       {/* 彈窗組件掛載 */}
-      {showNotice && <NoticeModal onClose={() => setShowNotice(false)} />}
+      {showNotice && <NoticeModal account={account} onClose={() => setShowNotice(false)} />}
       {showSettings && <SettingsModal account={account} password={password} onClose={() => setShowSettings(false)} onRename={onRename} onPasswordChange={onPasswordChange} />}
       
       {/* ✨ Enter 彈窗 */}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as Phaser from 'phaser';
+import { getViewportSize } from '../../utils/viewportSize';
 
 import bgImg        from '../../assets/backgrounds/backgroundVillage1.png';
 import startImg     from '../../assets/start.png';
@@ -45,7 +46,7 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
 
   // 進場時從後端拉最新地下城列表
   useEffect(() => {
-    fetch('http://localhost:3001/api/dungeons')
+    fetch('http://localhost:5001/api/dungeons')
       .then(r => r.json())
       .then(data => {
         if (data.success && data.dungeons.length > 0) {
@@ -56,8 +57,7 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
   }, []);
 
   useEffect(() => {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
+    const { W, H } = getViewportSize();
     const GROUND_Y = H * GROUND_RATIO;
     const WORLD_W  = 999999;
 
@@ -201,7 +201,7 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
   }, []);
 
   return (
-    <div style={{ position: 'relative', width: '100vw', height: '100vh' }}>
+    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
 
       {/* 左上角 EXIT */}

@@ -2,8 +2,8 @@
 
 /* --- 1. 遊戲主畫面容器 --- */
 .game-hub-layer {
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   position: relative;
   overflow: hidden;
   /* ✨ 關鍵：確保容器本身沒有底色干擾 */

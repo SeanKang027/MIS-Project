@@ -65,7 +65,7 @@ function CreateDungeon({ onBack, onCreateDungeon, dungeons = [] }) {
       };
 
       // 存到後端
-      await fetch('http://localhost:3001/api/dungeon', {
+      await fetch('http://localhost:5001/api/dungeon', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify(dungeon),

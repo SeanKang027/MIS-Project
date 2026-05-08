@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as Phaser from 'phaser';
+import { getViewportSize } from '../../utils/viewportSize';
 
 import exFrontStatic from '../../assets/player1/playerMan1FrontStatic.png';
 import exFrontMoving from '../../assets/player1/playerMan1FrontMoving.png';
@@ -11,13 +12,31 @@ import exRightStatic from '../../assets/player1/playerMan1RightStatic.png';
 import exRightMoving from '../../assets/player1/playerMan1RightMoving.png';
 
 const SPEED        = 220;
-const PROXIMITY    = 160;
-const PLAYER_SCALE = 1.4;
+const BASE_SCALE   = 1.4;   // 1440px 設計寬下的角色大小
+const BASE_PROX    = 160;   // 1440px 設計寬下的近距觸發距離
+const DESIGN_W     = 1440;
 
 const BOUND_LEFT   = 0.15;
 const BOUND_RIGHT  = 0.90;
 const BOUND_TOP    = 0.30;
 const BOUND_BOTTOM = 0.99;
+
+// 解析 '27%'、'20vw'、'300px' 等寬度為像素值
+function parseWidthPx(val, containerW) {
+  if (typeof val === 'string') {
+    if (val.endsWith('%'))  return (parseFloat(val) / 100) * containerW;
+    if (val.endsWith('vw')) return (parseFloat(val) / 100) * window.innerWidth;
+  }
+  return parseInt(val, 10);
+}
+
+function calcBuildingPositions(buildings, W, H) {
+  return buildings.map(b => ({
+    id: b.id,
+    x: (parseFloat(b.left) / 100) * W + parseWidthPx(b.width, W) / 2,
+    y: (parseFloat(b.top)  / 100) * H + parseWidthPx(b.width, W) * 0.4,
+  }));
+}
 
 function PhaserGame({ buildings, onNearBuilding, onLeaveBuilding }) {
   const containerRef = useRef(null);
@@ -29,102 +48,122 @@ function PhaserGame({ buildings, onNearBuilding, onLeaveBuilding }) {
   }, [onNearBuilding, onLeaveBuilding]);
 
   useEffect(() => {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
+    const buildingsSnap = buildings; // 不隨 re-render 變動
 
-    const buildingPositions = buildings.map(b => ({
-      id: b.id,
-      x: (parseFloat(b.left) / 100) * W + parseInt(b.width) / 2,
-      y: (parseFloat(b.top)  / 100) * H + parseInt(b.width) * 0.4,
-    }));
+    const createGame = () => {
+      if (!containerRef.current) return;
 
-    let lastDir    = 'Front';
-    let stepTimer  = 0;
-    let stepToggle = false;
-    let nearId     = null;
+      const { W, H }    = getViewportSize();
+      const scaleFactor = W / DESIGN_W;
+      const playerScale = BASE_SCALE * scaleFactor;
+      const proximity   = BASE_PROX  * scaleFactor;
+      const bPositions  = calcBuildingPositions(buildingsSnap, W, H);
 
-    function preload() {
-      this.load.image('exFrontStatic', exFrontStatic);
-      this.load.image('exFrontMoving', exFrontMoving);
-      this.load.image('exBackStatic',  exBackStatic);
-      this.load.image('exBackMoving',  exBackMoving);
-      this.load.image('exLeftStatic',  exLeftStatic);
-      this.load.image('exLeftMoving',  exLeftMoving);
-      this.load.image('exRightStatic', exRightStatic);
-      this.load.image('exRightMoving', exRightMoving);
-    }
+      let lastDir    = 'Front';
+      let stepTimer  = 0;
+      let stepToggle = false;
+      let nearId     = null;
 
-    function create() {
-      const bx = W * BOUND_LEFT;
-      const by = H * BOUND_TOP;
-      const bw = W * (BOUND_RIGHT  - BOUND_LEFT);
-      const bh = H * (BOUND_BOTTOM - BOUND_TOP);
-      this.physics.world.setBounds(bx, by, bw, bh);
-
-      this.player = this.physics.add.sprite(W / 2, H * 0.6, 'exFrontStatic');
-      this.player.setScale(PLAYER_SCALE);
-      this.player.setCollideWorldBounds(true);
-
-      this.cursors = this.input.keyboard.createCursorKeys();
-      this.input.keyboard.addCapture([
-        Phaser.Input.Keyboard.KeyCodes.UP,
-        Phaser.Input.Keyboard.KeyCodes.DOWN,
-        Phaser.Input.Keyboard.KeyCodes.LEFT,
-        Phaser.Input.Keyboard.KeyCodes.RIGHT,
-      ]);
-    }
-
-    function update(_, delta) {
-      const { cursors, player } = this;
-      let vx = 0, vy = 0;
-      let dir = lastDir;
-
-      if (cursors.left.isDown)       { vx = -SPEED; dir = 'Left'; }
-      else if (cursors.right.isDown) { vx =  SPEED; dir = 'Right'; }
-      if (cursors.up.isDown)         { vy = -SPEED; if (vx === 0) dir = 'Back'; }
-      else if (cursors.down.isDown)  { vy =  SPEED; if (vx === 0) dir = 'Front'; }
-
-      const moving = vx !== 0 || vy !== 0;
-      lastDir = dir;
-      player.setVelocity(vx, vy);
-
-      if (moving) {
-        stepTimer += delta;
-        if (stepTimer > 140) { stepToggle = !stepToggle; stepTimer = 0; }
-        player.setTexture(stepToggle ? `ex${dir}Moving` : `ex${dir}Static`);
-      } else {
-        player.setTexture(`ex${dir}Static`);
-        stepTimer = 0;
+      function preload() {
+        this.load.image('exFrontStatic', exFrontStatic);
+        this.load.image('exFrontMoving', exFrontMoving);
+        this.load.image('exBackStatic',  exBackStatic);
+        this.load.image('exBackMoving',  exBackMoving);
+        this.load.image('exLeftStatic',  exLeftStatic);
+        this.load.image('exLeftMoving',  exLeftMoving);
+        this.load.image('exRightStatic', exRightStatic);
+        this.load.image('exRightMoving', exRightMoving);
       }
 
-      let closest = null;
-      let minDist = PROXIMITY;
-      buildingPositions.forEach(b => {
-        const d = Phaser.Math.Distance.Between(player.x, player.y, b.x, b.y);
-        if (d < minDist) { minDist = d; closest = b.id; }
+      function create() {
+        this.physics.world.setBounds(
+          W * BOUND_LEFT,
+          H * BOUND_TOP,
+          W * (BOUND_RIGHT  - BOUND_LEFT),
+          H * (BOUND_BOTTOM - BOUND_TOP),
+        );
+
+        this.player = this.physics.add.sprite(W / 2, H * 0.6, 'exFrontStatic');
+        this.player.setScale(playerScale);
+        this.player.setCollideWorldBounds(true);
+
+        this.cursors = this.input.keyboard.createCursorKeys();
+        this.input.keyboard.addCapture([
+          Phaser.Input.Keyboard.KeyCodes.UP,
+          Phaser.Input.Keyboard.KeyCodes.DOWN,
+          Phaser.Input.Keyboard.KeyCodes.LEFT,
+          Phaser.Input.Keyboard.KeyCodes.RIGHT,
+        ]);
+      }
+
+      function update(_, delta) {
+        const { cursors, player } = this;
+        let vx = 0, vy = 0;
+        let dir = lastDir;
+
+        if (cursors.left.isDown)       { vx = -SPEED; dir = 'Left'; }
+        else if (cursors.right.isDown) { vx =  SPEED; dir = 'Right'; }
+        if (cursors.up.isDown)         { vy = -SPEED; if (vx === 0) dir = 'Back'; }
+        else if (cursors.down.isDown)  { vy =  SPEED; if (vx === 0) dir = 'Front'; }
+
+        const moving = vx !== 0 || vy !== 0;
+        lastDir = dir;
+        player.setVelocity(vx, vy);
+
+        if (moving) {
+          stepTimer += delta;
+          if (stepTimer > 140) { stepToggle = !stepToggle; stepTimer = 0; }
+          player.setTexture(stepToggle ? `ex${dir}Moving` : `ex${dir}Static`);
+        } else {
+          player.setTexture(`ex${dir}Static`);
+          stepTimer = 0;
+        }
+
+        let closest = null;
+        let minDist = proximity;
+        bPositions.forEach(b => {
+          const d = Phaser.Math.Distance.Between(player.x, player.y, b.x, b.y);
+          if (d < minDist) { minDist = d; closest = b.id; }
+        });
+
+        if (closest !== nearId) {
+          nearId = closest;
+          if (closest) callbackRef.current.onNearBuilding(closest);
+          else         callbackRef.current.onLeaveBuilding();
+        }
+      }
+
+      gameRef.current = new Phaser.Game({
+        type:        Phaser.AUTO,
+        transparent: true,
+        width:       W,
+        height:      H,
+        parent:      containerRef.current,
+        scale: { mode: Phaser.Scale.NONE, width: W, height: H },
+        physics: { default: 'arcade', arcade: { gravity: { y: 0 }, debug: false } },
+        scene: { preload, create, update },
       });
 
-      if (closest !== nearId) {
-        nearId = closest;
-        if (closest) callbackRef.current.onNearBuilding(closest);
-        else         callbackRef.current.onLeaveBuilding();
-      }
-    }
+      gameRef.current.canvas.style.pointerEvents = 'none';
+    };
 
-    gameRef.current = new Phaser.Game({
-      type:        Phaser.AUTO,
-      transparent: true,
-      width:       W,
-      height:      H,
-      parent:      containerRef.current,
-      scale: { mode: Phaser.Scale.NONE, width: W, height: H },
-      physics: { default: 'arcade', arcade: { gravity: { y: 0 }, debug: false } },
-      scene: { preload, create, update },
-    });
+    createGame();
 
-    gameRef.current.canvas.style.pointerEvents = 'none';
+    // resize 結束後重建（debounce 250ms）
+    let resizeTimer;
+    const handleResize = () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (gameRef.current) { gameRef.current.destroy(true); gameRef.current = null; }
+        createGame();
+      }, 250);
+    };
+
+    window.addEventListener('resize', handleResize);
 
     return () => {
+      clearTimeout(resizeTimer);
+      window.removeEventListener('resize', handleResize);
       if (gameRef.current) { gameRef.current.destroy(true); gameRef.current = null; }
     };
   }, []);

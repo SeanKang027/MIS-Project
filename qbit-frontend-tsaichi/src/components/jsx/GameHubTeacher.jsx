@@ -99,7 +99,7 @@ function GameHubTeacher({ account, password, onLogout, onRename, onPasswordChang
       </div>
 
       {/* 彈窗組件 */}
-      {showNotice && <NoticeModal onClose={() => setShowNotice(false)} isTeacher={true} />}
+      {showNotice && <NoticeModal account={account} onClose={() => setShowNotice(false)} />}
       {showSettings && <SettingsModal account={account} password={password} onClose={() => setShowSettings(false)} onRename={onRename} onPasswordChange={onPasswordChange} />}
       {showVillageModal && (
         <TeacherVillageModal

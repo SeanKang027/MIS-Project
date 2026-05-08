@@ -20,7 +20,6 @@ html, body {
   overflow: hidden;
   background-color: #000;
   font-family: var(--pixel-font);
-  /* ✨ 關鍵：關閉字體平滑，增加像素感 */
   -webkit-font-smoothing: none;
   -moz-osx-font-smoothing: grayscale;
   image-rendering: pixelated;
@@ -31,18 +30,36 @@ html, body {
   height: 100%;
 }
 
-/* --- 3. 場景容器 --- */
+/* --- 3. 外層滿版容器（填黑色 letterbox） --- */
 .game-screen {
   width: 100vw;
   height: 100vh;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Phaser canvas 強制填滿 game-viewport，防止 resize 後露出背景或被裁切 */
+.game-viewport canvas {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* --- 固定 16:9 比例的遊戲視窗 --- */
+.game-viewport {
+  position: relative;
+  /* 以 16:9 比例填滿視窗，超出的軸向保持黑邊 */
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  overflow: hidden;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  position: relative;
 }
 
 /* --- 4. 精緻化像素按鈕 (黃色/灰色) --- */

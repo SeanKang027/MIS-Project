@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as Phaser from 'phaser';
+import { getViewportSize } from '../../utils/viewportSize';
 
 import bgImg          from '../../assets/backgrounds/background_dungeon.png';
 import exitImg         from '../../assets/3_exit.PNG';
@@ -81,7 +82,7 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
     Promise.all([
       fetch(`http://localhost:5001/api/quiz/sets/${dungeon.setId}`).then(r => r.json()),
       account
-        ? fetch(`http://localhost:3001/api/dungeon-progress/${encodeURIComponent(account)}/${dungeon.id}`)
+        ? fetch(`http://localhost:5001/api/dungeon-progress/${encodeURIComponent(account)}/${dungeon.id}`)
             .then(r => r.json()).catch(() => ({ completed: [] }))
         : Promise.resolve({ completed: [] }),
     ]).then(([quizData, progressData]) => {
@@ -100,8 +101,7 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
 
   // ── Phaser ─────────────────────────────────────────────
   useEffect(() => {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
+    const { W, H } = getViewportSize();
     const GY  = H * MONSTER_GROUND;  // 怪物用
     const PY  = H * PLAYER_GROUND;   // player 用
     const slotX = (slot) => MONSTER_START + slot * MONSTER_GAP;
@@ -272,7 +272,7 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
       setMonsterHp(0);
       setTimeout(() => setShowDamage(false), 1800);
       if (account) {
-        fetch('http://localhost:3001/api/dungeon-progress', {
+        fetch('http://localhost:5001/api/dungeon-progress', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ studentAccount: account, dungeonId: dungeon.id, questionIdx: battle.qIdx }),
@@ -309,7 +309,7 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
   const battleMonsterSrc = battle ? MONSTER_IMGS[battle.monsterIdx] : null;
 
   return (
-    <div style={{ position: 'relative', width: '100vw', height: '100vh' }}>
+    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
 
       {/* Phaser canvas */}
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />

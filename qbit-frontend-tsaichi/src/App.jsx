@@ -29,7 +29,8 @@ function App() {
   const [activeVillage, setActiveVillage] = useState(null)
 
   return (
-    <div className="game-screen" style={{ backgroundImage: `url(${bgImage})` }}>
+    <div className="game-screen">
+    <div className="game-viewport" style={{ backgroundImage: `url(${bgImage})` }}>
       
       {/* 1. 標題畫面 */}
       {scene === 'START' && (
@@ -168,6 +169,7 @@ function App() {
         />
       )}
 
+    </div>
     </div>
   )
 }

@@ -1,6 +1,8 @@
 import { useState, useCallback } from 'react';
 import '../css/VillageScene.css';
 import PhaserGame from './PhaserGame.jsx';
+import NoticeModal from './NoticeModal.jsx';
+import StudentListModal from './StudentListModal.jsx';
 
 import background3 from '../../assets/backgrounds/background3.jpg';
 import exitImg    from '../../assets/3_exit.PNG';
@@ -12,20 +14,24 @@ import studentImg from '../../assets/3_student.PNG';
 function VillageScene({ account, village, onBack, onEnterBuilding }) {
   const [nearBuilding,    setNearBuilding]    = useState(null);
   const [hoveredBuilding, setHoveredBuilding] = useState(null);
+  const [showNotice,      setShowNotice]      = useState(false);
+  const [showStudents,    setShowStudents]    = useState(false);
 
   const buildings = [
-    { id: 'exit',    img: exitImg,    label: 'Exit',    left: '8%',  top: '60%', width: '300px' },
-    { id: 'door',    img: doorImg,    label: 'Door',    left: '38%', top: '9%',  width: '384px', ghost: true },
-    { id: 'memory',  img: memoryImg,  label: 'Memory',  left: '6%',  top: '25%', width: '350px' },
-    { id: 'notify',  img: notifyImg,  label: 'Notice',  left: '74%', top: '20%', width: '350px' },
-    { id: 'student', img: studentImg, label: 'Student', left: '74%', top: '65%', width: '370px' },
+    { id: 'exit',    img: exitImg,    label: 'Exit',    left: '8%',  top: '60%', width: '20%' },
+    { id: 'door',    img: doorImg,    label: 'Door',    left: '38%', top: '9%',  width: '27%', ghost: true },
+    { id: 'memory',  img: memoryImg,  label: 'Memory',  left: '6%',  top: '25%', width: '24%' },
+    { id: 'notify',  img: notifyImg,  label: 'Notice',  left: '74%', top: '20%', width: '24%' },
+    { id: 'student', img: studentImg, label: 'Student', left: '74%', top: '65%', width: '25%' },
   ];
 
   const handleNear  = useCallback((id) => setNearBuilding(id),  []);
   const handleLeave = useCallback(()   => setNearBuilding(null), []);
 
   const handleClick = (id) => {
-    if (id === 'exit') { onBack(); return; }
+    if (id === 'exit')    { onBack(); return; }
+    if (id === 'notify')  { setShowNotice(true);   return; }
+    if (id === 'student') { setShowStudents(true); return; }
     if (onEnterBuilding) onEnterBuilding(id);
   };
 
@@ -40,7 +46,7 @@ function VillageScene({ account, village, onBack, onEnterBuilding }) {
             <div
               key={b.id}
               className={`interactive-building ${!b.ghost && active ? 'is-scaling' : ''}`}
-              style={{ left: b.left, top: b.top }}
+              style={{ left: b.left, top: b.top, width: b.width }}
               onMouseEnter={() => setHoveredBuilding(b.id)}
               onMouseLeave={() => setHoveredBuilding(null)}
               onClick={() => handleClick(b.id)}
@@ -49,7 +55,7 @@ function VillageScene({ account, village, onBack, onEnterBuilding }) {
                 src={b.img}
                 className="building-sprite"
                 style={{
-                  width: b.width,
+                  width: '100%',
                   opacity: b.ghost ? (active ? 1 : 0) : 1,
                   transition: b.ghost ? 'opacity 0.25s ease' : 'none',
                   cursor: 'pointer',
@@ -70,6 +76,23 @@ function VillageScene({ account, village, onBack, onEnterBuilding }) {
       <div className="village-account-badge">
         <span>{village?.village_name || `${account || '冒險者'} 的村莊`}</span>
       </div>
+
+      {showNotice && (
+        <NoticeModal
+          villageId={village?.village_id}
+          onClose={() => setShowNotice(false)}
+        />
+      )}
+
+      {showStudents && (
+        <StudentListModal
+          account={account}
+          villageId={village?.village_id}
+          villageName={village?.village_name}
+          isTeacher={false}
+          onClose={() => setShowStudents(false)}
+        />
+      )}
     </div>
   );
 }

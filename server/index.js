@@ -40,6 +40,14 @@ db.query(`
     answered_correctly BOOLEAN   DEFAULT FALSE,
     PRIMARY KEY (student_account, dungeon_id, question_idx)
   );
+
+  CREATE TABLE IF NOT EXISTS public.notice (
+    notice_id      SERIAL PRIMARY KEY,
+    village_id     INT          NOT NULL,
+    sender_account VARCHAR(50)  NOT NULL,
+    content        TEXT         NOT NULL,
+    created_at     TIMESTAMPTZ  DEFAULT NOW()
+  );
 `)
   .then(() => console.log('✅ DB 連線成功，資料表已就緒'))
   .catch(err => console.error('❌ DB 初始化失敗:', err.message));
@@ -347,6 +355,113 @@ app.get('/api/dungeon-progress/:account/:dungeonId', async (req, res) => {
       [account, dungeonId]
     );
     res.json({ success: true, completed: result.rows.map(r => r.question_idx) });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: '後端邏輯出錯' });
+  }
+});
+
+// ── 村莊成員管理 ──────────────────────────────────────────────
+app.get('/api/village/:villageId/members', async (req, res) => {
+  try {
+    const { villageId } = req.params;
+    const result = await db.query(
+      `SELECT u.user_name AS account
+       FROM public.village_member vm
+       JOIN public.users u ON u.user_id = vm.student_id
+       WHERE vm.village_id = $1
+       ORDER BY u.user_name ASC`,
+      [villageId]
+    );
+    res.json({ success: true, members: result.rows.map(r => r.account) });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: '後端邏輯出錯' });
+  }
+});
+
+app.delete('/api/village/member', async (req, res) => {
+  try {
+    const { villageId, studentAccount } = req.body;
+
+    const userResult = await db.query(
+      'SELECT user_id FROM public.users WHERE user_name = $1', [studentAccount]
+    );
+    if (userResult.rows.length === 0) {
+      return res.status(404).json({ success: false, message: '學生不存在' });
+    }
+    const studentId = userResult.rows[0].user_id;
+
+    await db.query(
+      'DELETE FROM public.village_member WHERE village_id = $1 AND student_id = $2',
+      [villageId, studentId]
+    );
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: '後端邏輯出錯' });
+  }
+});
+
+// ── 公告系統 ────────────────────────────────────────────────
+app.post('/api/notice', async (req, res) => {
+  try {
+    const { villageId, account, content } = req.body;
+    if (!content?.trim()) {
+      return res.status(400).json({ success: false, message: '公告內容不可為空' });
+    }
+    const result = await db.query(
+      `INSERT INTO public.notice (village_id, sender_account, content)
+       VALUES ($1, $2, $3)
+       RETURNING notice_id, created_at`,
+      [villageId, account, content.trim()]
+    );
+    res.json({ success: true, notice: result.rows[0] });
+  } catch (err) {
+    console.error('[notice POST]', err.message);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// 注意：/student/:account 必須在 /:villageId 之前宣告，避免路由衝突
+app.get('/api/notices/student/:account', async (req, res) => {
+  try {
+    const { account } = req.params;
+    const userResult = await db.query(
+      'SELECT user_id FROM public.users WHERE user_name = $1', [account]
+    );
+    if (userResult.rows.length === 0) return res.json({ success: true, notices: [] });
+    const userId = userResult.rows[0].user_id;
+
+    const result = await db.query(
+      `SELECT n.notice_id, n.content, n.sender_account, n.created_at, v.village_name
+       FROM public.notice n
+       JOIN public.village v ON v.village_id = n.village_id
+       JOIN public.village_member vm ON vm.village_id = n.village_id
+       WHERE vm.student_id = $1
+       ORDER BY n.created_at DESC
+       LIMIT 30`,
+      [userId]
+    );
+    res.json({ success: true, notices: result.rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: '後端邏輯出錯' });
+  }
+});
+
+app.get('/api/notices/:villageId', async (req, res) => {
+  try {
+    const { villageId } = req.params;
+    const result = await db.query(
+      `SELECT notice_id, content, sender_account, created_at
+       FROM public.notice
+       WHERE village_id = $1
+       ORDER BY created_at DESC
+       LIMIT 20`,
+      [villageId]
+    );
+    res.json({ success: true, notices: result.rows });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: '後端邏輯出錯' });

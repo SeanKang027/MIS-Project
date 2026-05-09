@@ -278,6 +278,22 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
           body: JSON.stringify({ studentAccount: account, dungeonId: dungeon.id, questionIdx: battle.qIdx }),
         });
       }
+    } else if (account && q) {
+      // 記錄錯題
+      fetch('http://localhost:5001/api/wrong-answer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          studentAccount: account,
+          setId:         dungeon.setId,
+          questionIdx:   battle.qIdx,
+          questionText:  q.question,
+          options:       q.options,
+          correctIdx:    q.answer_index,
+          studentIdx:    optIdx,
+          explanation:   q.explanation ?? '',
+        }),
+      }).catch(() => {});
     }
 
     // 答題後顯示「繼續」按鈕，不自動關閉
@@ -294,7 +310,8 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
     } else {
       actionsRef.current.runAway(battle.slot);
       const cur     = pendingRef.current.filter(e => e.slot !== battle.slot);
-      const maxSlot = cur.reduce((m, e) => Math.max(m, e.slot), -1);
+      // battle.slot 的精靈仍在跑逃跑動畫，新 slot 必須比它大才不會被 sprites.has() 擋住
+      const maxSlot = Math.max(battle.slot, cur.reduce((m, e) => Math.max(m, e.slot), -1));
       syncPending([...cur, { slot: maxSlot + 1, qIdx: battle.qIdx }]);
     }
     setBattle(null);

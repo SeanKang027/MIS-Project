@@ -48,6 +48,21 @@ db.query(`
     content        TEXT         NOT NULL,
     created_at     TIMESTAMPTZ  DEFAULT NOW()
   );
+
+  CREATE TABLE IF NOT EXISTS public.wrong_answer (
+    id             SERIAL PRIMARY KEY,
+    student_account VARCHAR(50) NOT NULL,
+    set_id         INT          NOT NULL,
+    question_idx   INT          NOT NULL,
+    question_text  TEXT         NOT NULL,
+    options        JSONB        NOT NULL,
+    correct_idx    INT          NOT NULL,
+    student_idx    INT          NOT NULL,
+    explanation    TEXT,
+    is_starred     BOOLEAN      DEFAULT FALSE,
+    created_at     TIMESTAMPTZ  DEFAULT NOW(),
+    UNIQUE (student_account, set_id, question_idx)
+  );
 `)
   .then(() => console.log('✅ DB 連線成功，資料表已就緒'))
   .catch(err => console.error('❌ DB 初始化失敗:', err.message));
@@ -160,6 +175,9 @@ app.post('/api/change-password', async (req, res) => {
     }
 
     const user = result.rows[0];
+    if (!user.password_hash) {
+      return res.status(401).json({ success: false, message: '帳號尚未設定密碼' });
+    }
     const isMatch = await bcrypt.compare(currentPassword, user.password_hash);
     if (!isMatch) {
       return res.status(401).json({ success: false, message: '目前密碼錯誤' });
@@ -423,6 +441,26 @@ app.post('/api/notice', async (req, res) => {
   }
 });
 
+// 教師查看自己發過的所有公告
+app.get('/api/notices/teacher/:account', async (req, res) => {
+  try {
+    const { account } = req.params;
+    const result = await db.query(
+      `SELECT n.notice_id, n.content, n.sender_account, n.created_at, v.village_name
+       FROM public.notice n
+       JOIN public.village v ON v.village_id = n.village_id
+       WHERE n.sender_account = $1
+       ORDER BY n.created_at DESC
+       LIMIT 50`,
+      [account]
+    );
+    res.json({ success: true, notices: result.rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: '後端邏輯出錯' });
+  }
+});
+
 // 注意：/student/:account 必須在 /:villageId 之前宣告，避免路由衝突
 app.get('/api/notices/student/:account', async (req, res) => {
   try {
@@ -462,6 +500,82 @@ app.get('/api/notices/:villageId', async (req, res) => {
       [villageId]
     );
     res.json({ success: true, notices: result.rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: '後端邏輯出錯' });
+  }
+});
+
+// ── 刪除公告（教師）────────────────────────────────────────────
+app.delete('/api/notice/:noticeId', async (req, res) => {
+  try {
+    const { noticeId } = req.params;
+    const { account } = req.body;
+    await db.query(
+      'DELETE FROM public.notice WHERE notice_id=$1 AND sender_account=$2',
+      [noticeId, account]
+    );
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: '後端邏輯出錯' });
+  }
+});
+
+// ── 錯題記錄 ─────────────────────────────────────────────────
+app.post('/api/wrong-answer', async (req, res) => {
+  try {
+    const { studentAccount, setId, questionIdx, questionText, options, correctIdx, studentIdx, explanation } = req.body;
+    await db.query(
+      `INSERT INTO public.wrong_answer
+         (student_account, set_id, question_idx, question_text, options, correct_idx, student_idx, explanation)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+       ON CONFLICT (student_account, set_id, question_idx) DO NOTHING`,
+      [studentAccount, setId, questionIdx, questionText, JSON.stringify(options), correctIdx, studentIdx, explanation ?? '']
+    );
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: '後端邏輯出錯' });
+  }
+});
+
+app.get('/api/wrong-answers/:account', async (req, res) => {
+  try {
+    const { account } = req.params;
+    const result = await db.query(
+      `SELECT id, set_id, question_idx, question_text, options, correct_idx, student_idx, explanation, is_starred, created_at
+       FROM public.wrong_answer
+       WHERE student_account=$1
+       ORDER BY created_at DESC`,
+      [account]
+    );
+    res.json({ success: true, records: result.rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: '後端邏輯出錯' });
+  }
+});
+
+app.patch('/api/wrong-answer/:id/star', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await db.query(
+      `UPDATE public.wrong_answer SET is_starred = NOT is_starred WHERE id=$1 RETURNING is_starred`,
+      [id]
+    );
+    res.json({ success: true, is_starred: result.rows[0]?.is_starred });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: '後端邏輯出錯' });
+  }
+});
+
+app.delete('/api/wrong-answer/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    await db.query('DELETE FROM public.wrong_answer WHERE id=$1', [id]);
+    res.json({ success: true });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: '後端邏輯出錯' });

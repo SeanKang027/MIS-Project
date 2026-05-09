@@ -52,7 +52,7 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
         if (!data.success || data.dungeons.length === 0) return;
 
         // 按 worldX 排序後，確保相鄰水管至少 900px 間距
-        const MIN_GAP = 450;
+        const MIN_GAP = 500;
         const sorted = [...data.dungeons].sort((a, b) => a.worldX - b.worldX);
         let prevX = 800;
         const spaced = sorted.map((d, i) => {
@@ -98,12 +98,12 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
     }
 
     function addPipeSprite(d) {
+      if (!d.pipeKey || !this.textures.exists(d.pipeKey)) return null;
       const isBoss = d.type === 'BOSS';
-      const scale  = isBoss ? 0.50 : 0.38;   // 0.62*0.8≈0.50
-      // BOSS 管更大，MONSTER 管較小；Y 向下偏移讓水管插入地面
+      const scale  = isBoss ? 0.50 : 0.38;
       const sprite = this.add.image(d.worldX, GROUND_Y + 80 * SR, d.pipeKey);
       sprite.setOrigin(0.5, 1);
-      sprite.setScale(scale * 2 * SR);
+      sprite.setScale(scale * 1.5 * SR);
       sprite.setDepth(0);
 
       if (isTeacher) {

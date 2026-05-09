@@ -140,14 +140,24 @@ function KahootAnswerPage({ code, onBack }) {
       setPhase('gameover');
     };
 
+    const onRoomClosed = ({ reason } = {}) => {
+      if (reason === 'teacher-disconnected') alert('老師已斷線，遊戲結束');
+      onBack?.();
+    };
+    const onKicked = () => { alert('你已被老師踢出房間'); onBack?.(); };
+
     socket.on('question-start', onQuestionStart);
     socket.on('question-result', onQuestionResult);
     socket.on('game-over', onGameOver);
+    socket.on('room-closed', onRoomClosed);
+    socket.on('kicked', onKicked);
 
     return () => {
       socket.off('question-start', onQuestionStart);
       socket.off('question-result', onQuestionResult);
       socket.off('game-over', onGameOver);
+      socket.off('room-closed', onRoomClosed);
+      socket.off('kicked', onKicked);
       clearInterval(countdownRef.current);
     };
   }, []);
@@ -191,6 +201,16 @@ function KahootAnswerPage({ code, onBack }) {
         {phase === 'idle' && (
           <div className="kahoot-waiting-overlay">
             <p className="kahoot-waiting-text">等待老師開始...</p>
+            {onBack && (
+              <button onClick={() => { socket.emit('leave-room', { code }); onBack(); }} style={{
+                marginTop: 20, padding: '8px 24px',
+                background: 'rgba(255,255,255,0.85)', border: '3px solid #000',
+                boxShadow: '3px 3px 0 #000', fontFamily: "'Courier New', monospace",
+                fontWeight: 'bold', fontSize: 13, cursor: 'pointer', color: '#000',
+              }}>
+                ← 離開房間
+              </button>
+            )}
           </div>
         )}
 

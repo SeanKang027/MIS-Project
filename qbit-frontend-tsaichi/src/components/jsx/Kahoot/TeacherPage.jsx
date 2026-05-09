@@ -157,6 +157,20 @@ function TeacherPage({ setId, onBack }) {
     return (
       <div className="teacher-page">
         <img src={KahootBackground} alt="background" className="teacher-bg" />
+        {onBack && (
+          <button onClick={() => {
+            if (code) socket.emit('close-room', { code });
+            onBack();
+          }} style={{
+            position: 'absolute', top: 16, left: 16, zIndex: 100,
+            background: 'rgba(255,255,255,0.85)', border: '3px solid #000',
+            boxShadow: '3px 3px 0 #000', padding: '8px 18px',
+            fontFamily: "'Courier New', monospace", fontWeight: 'bold',
+            fontSize: 13, cursor: 'pointer', color: '#000',
+          }}>
+            ← BACK
+          </button>
+        )}
         <div className="teacher-panel">
           <img src={PanelImg} alt="panel" className="teacher-panel-img" />
           <div className="teacher-content">
@@ -177,7 +191,18 @@ function TeacherPage({ setId, onBack }) {
           ) : (
             <div className="teacher-player-tags">
               {players.map((p, i) => (
-                <span key={i} className="teacher-player-tag">{p.nickname}</span>
+                <span key={i} className="teacher-player-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  {p.nickname}
+                  <button
+                    onClick={() => socket.emit('kick-player', { code, nickname: p.nickname })}
+                    style={{
+                      background: '#c0392b', color: '#fff', border: 'none',
+                      borderRadius: 3, padding: '1px 5px', fontSize: 10,
+                      cursor: 'pointer', fontWeight: 'bold', lineHeight: 1.4,
+                    }}
+                    title="踢出"
+                  >✕</button>
+                </span>
               ))}
             </div>
           )}

@@ -53,7 +53,9 @@ function CreateDungeon({ onBack, onCreateDungeon, dungeons = [] }) {
       const dbRes = await fetch('http://localhost:5001/api/dungeons');
       const dbData = await dbRes.json();
       const existing = dbData.dungeons ?? [];
-      const maxX = existing.length > 0 ? Math.max(...existing.map(d => d.worldX)) : 200;
+      const maxX = existing.length > 0
+        ? Math.max(...existing.map(d => d.worldX ?? 200).filter(x => !isNaN(x)))
+        : 200;
       const nextX = maxX + 800;   // BOSS 管比較大，間距拉到 800
 
       // 選隨機 pipe

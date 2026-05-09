@@ -1,8 +1,33 @@
 # CHANGELOG
 
-## [2026-05-09] — 後端整合、學生管理、公告系統、RWD 修正、戶外地圖補強
+## [2026-05-09] — 後端整合、學生管理、公告系統、RWD 修正、戶外地圖補強、彈窗樣式統一、Kahoot 強化
 
 ---
+
+### 新功能（追加）
+
+#### 彈窗樣式統一（RetroModal）
+- 新建 `RetroModal.css`：公告欄、同學名單、發送公告、錯題本全改為與登入/設定介面一致的黑框白底 Retro 風格
+- 所有彈窗標題覆蓋全域白色設定，統一顯示黑色文字
+
+#### 錯題記錄功能（WrongQuestionsModal）
+- 學生於村莊大廳點擊 **Memory** 建築開啟錯題本
+- 顯示地下城答錯的題目、選項（標記正確/錯誤）、詳解
+- ★ 收藏 / ✕ 刪除 / 篩選只看收藏題目
+- DungeonScene 答錯時自動記錄至 DB（`wrong_answer` 表，同題不重複）
+- 新增 API：`POST/GET /api/wrong-answer`、`PATCH /:id/star`、`DELETE /:id`
+
+#### Kahoot 房間管理強化
+- **禁止重複暱稱**：`join-room` 檢查暱稱是否已存在，重複時回傳錯誤
+- **學生主動退出**：等待畫面加「← 離開房間」按鈕，emit `leave-room` 即時更新老師名單
+- **老師踢人**：等待畫面每位學生旁加 ✕ 按鈕，emit `kick-player`；學生收到 `kicked` 事件後自動退出並提示
+- **老師退出通知學生**：老師按 BACK 時 emit `close-room`，所有學生收到 `room-closed` 後自動返回
+- **老師斷線終止遊戲**：`disconnect` 事件偵測老師角色斷線，廣播 `room-closed`（reason: teacher-disconnected），學生收到後顯示斷線訊息並退出
+
+#### 公告欄功能完善
+- **老師可刪除公告**：老師端公告欄每則公告有刪除按鈕（`DELETE /api/notice/:noticeId`）
+- **學生可標記已讀**：已讀狀態存於 `localStorage`（key 以帳號區分，互不影響）
+- **老師查看自己的公告**：新增 `GET /api/notices/teacher/:account` 讓老師查看已發送的公告
 
 ### Bug 修正（追加）
 

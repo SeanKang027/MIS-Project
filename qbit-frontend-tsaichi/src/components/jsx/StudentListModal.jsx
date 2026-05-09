@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import '../css/StudentListModal.css';
+import '../css/RetroModal.css';
 
 function StudentListModal({ account, villageId, villageName, isTeacher, onClose }) {
   const [members, setMembers] = useState([]);
@@ -19,48 +19,46 @@ function StudentListModal({ account, villageId, villageName, isTeacher, onClose 
 
   const handleKick = async (studentAccount) => {
     if (!window.confirm(`確定要將 ${studentAccount} 移出村莊嗎？`)) return;
-    try {
-      const res = await fetch('http://localhost:5001/api/village/member', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ villageId, studentAccount }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setMembers(prev => prev.filter(m => m !== studentAccount));
-      } else {
-        alert(data.message);
-      }
-    } catch {
-      alert('無法連線至伺服器');
-    }
+    const res = await fetch('http://localhost:5001/api/village/member', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ villageId, studentAccount }),
+    });
+    const data = await res.json();
+    if (data.success) setMembers(prev => prev.filter(m => m !== studentAccount));
+    else alert(data.message);
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="student-list-modal" onClick={e => e.stopPropagation()}>
+    <div className="retro-modal-overlay" onClick={onClose}>
+      <div className="retro-modal" onClick={e => e.stopPropagation()}>
 
-        <div className="sl-header">
-          <span className="header-pixel-dot"></span>
-          <h2 className="sl-title">
-            {isTeacher ? '學生管理' : '村莊同學'} — {villageName || '村莊'}
+        <div className="retro-modal-header">
+          <h2 className="retro-modal-title">
+            {isTeacher ? '👥 學生管理' : '👥 村莊同學'} — {villageName || '村莊'}
           </h2>
-          <button className="pixel-close-x" onClick={onClose}>×</button>
+          <button className="retro-modal-close" onClick={onClose}>×</button>
         </div>
 
-        <div className="sl-body">
+        <div className="retro-modal-body">
           {loading ? (
-            <p className="sl-empty">載入中...</p>
+            <p className="retro-empty">載入中...</p>
           ) : members.length === 0 ? (
-            <p className="sl-empty">目前沒有學生在這個村莊</p>
+            <p className="retro-empty">目前沒有學生在這個村莊</p>
           ) : (
-            <ul className="sl-list">
-              {members.map((m) => (
-                <li key={m} className="sl-row">
-                  <span className="sl-avatar">{m[0]?.toUpperCase()}</span>
-                  <span className="sl-name">{m}</span>
+            <ul className="retro-list">
+              {members.map(m => (
+                <li key={m} className="retro-list-row">
+                  <div style={{
+                    width: 32, height: 32, background: '#000', color: '#ffcc00',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontWeight: 'bold', fontSize: 14, border: '2px solid #000', flexShrink: 0,
+                  }}>
+                    {m[0]?.toUpperCase()}
+                  </div>
+                  <span style={{ flex: 1, fontSize: 14, fontWeight: 'bold' }}>{m}</span>
                   {isTeacher && (
-                    <button className="sl-kick-btn" onClick={() => handleKick(m)}>
+                    <button className="retro-action-btn danger" onClick={() => handleKick(m)}>
                       踢除
                     </button>
                   )}
@@ -70,9 +68,9 @@ function StudentListModal({ account, villageId, villageName, isTeacher, onClose 
           )}
         </div>
 
-        <div className="sl-footer">
-          <span className="sl-count">共 {members.length} 位成員</span>
-          <button className="retro-btn cancel-btn" onClick={onClose}>關閉</button>
+        <div className="retro-modal-footer">
+          <span className="retro-count">共 {members.length} 位成員</span>
+          <button className="retro-btn gray-btn" onClick={onClose}>關閉</button>
         </div>
 
       </div>

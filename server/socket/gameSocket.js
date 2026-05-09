@@ -143,15 +143,51 @@ module.exports = (io) => {
       if (!room) return cb({ error: '房間不存在' });
       if (room.status !== 'waiting') return cb({ error: '遊戲已開始，無法加入' });
 
+      // 檢查暱稱是否重複
+      const taken = [...room.players.values()].some(p => p.nickname === nickname);
+      if (taken) return cb({ error: '此暱稱已被使用，請換一個' });
+
       room.players.set(socket.id, { nickname, score: 0 });
       socket.join(code);
-      socket.data.roomCode = code;
-      socket.data.role = 'student';
+      socket.data.roomCode  = code;
+      socket.data.role      = 'student';
+      socket.data.nickname  = nickname;
 
-      io.to(code).emit('room-update', {
-        players: [...room.players.values()],
-      });
+      io.to(code).emit('room-update', { players: [...room.players.values()] });
       cb({ ok: true, dungeonName: room.dungeonName, maxHp: room.maxHp });
+    });
+
+    // ── Student: leave room ───────────────────────────────────────────
+    socket.on('leave-room', ({ code }) => {
+      const room = rooms.get(code);
+      if (!room) return;
+      room.players.delete(socket.id);
+      socket.leave(code);
+      socket.data.roomCode = null;
+      io.to(code).emit('room-update', { players: [...room.players.values()] });
+    });
+
+    // ── Teacher: kick player ──────────────────────────────────────────
+    socket.on('kick-player', ({ code, nickname }) => {
+      const room = rooms.get(code);
+      if (!room || room.teacherId !== socket.id) return;
+
+      for (const [sid, p] of room.players) {
+        if (p.nickname === nickname) {
+          room.players.delete(sid);
+          io.to(sid).emit('kicked');
+          io.to(code).emit('room-update', { players: [...room.players.values()] });
+          break;
+        }
+      }
+    });
+
+    // ── Teacher: close room (before game starts) ─────────────────────
+    socket.on('close-room', ({ code }) => {
+      const room = rooms.get(code);
+      if (!room || room.teacherId !== socket.id) return;
+      io.to(code).emit('room-closed');
+      rooms.delete(code);
     });
 
     // ── Teacher: start game ───────────────────────────────────────────
@@ -202,7 +238,12 @@ module.exports = (io) => {
       const room = rooms.get(code);
       if (!room) return;
 
-      if (socket.data.role === 'student') {
+      if (socket.data.role === 'teacher') {
+        // 老師斷線 → 終止整場遊戲
+        io.to(code).emit('room-closed', { reason: 'teacher-disconnected' });
+        if (room.timer) clearTimeout(room.timer);
+        rooms.delete(code);
+      } else if (socket.data.role === 'student') {
         room.players.delete(socket.id);
         io.to(code).emit('room-update', { players: [...room.players.values()] });
       }

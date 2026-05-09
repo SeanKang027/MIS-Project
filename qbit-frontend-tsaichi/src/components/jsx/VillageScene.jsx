@@ -3,6 +3,7 @@ import '../css/VillageScene.css';
 import PhaserGame from './PhaserGame.jsx';
 import NoticeModal from './NoticeModal.jsx';
 import StudentListModal from './StudentListModal.jsx';
+import WrongQuestionsModal from './WrongQuestionsModal.jsx';
 
 import background3 from '../../assets/backgrounds/background3.jpg';
 import exitImg    from '../../assets/3_exit.PNG';
@@ -16,6 +17,7 @@ function VillageScene({ account, village, onBack, onEnterBuilding }) {
   const [hoveredBuilding, setHoveredBuilding] = useState(null);
   const [showNotice,      setShowNotice]      = useState(false);
   const [showStudents,    setShowStudents]    = useState(false);
+  const [showWrongQ,      setShowWrongQ]      = useState(false);
 
   const buildings = [
     { id: 'exit',    img: exitImg,    label: 'Exit',    left: '8%',  top: 'calc(60% + 20px)', width: '20%' },
@@ -31,7 +33,8 @@ function VillageScene({ account, village, onBack, onEnterBuilding }) {
   const handleClick = (id) => {
     if (id === 'exit')    { onBack(); return; }
     if (id === 'notify')  { setShowNotice(true);   return; }
-    if (id === 'student') { setShowStudents(true); return; }
+    if (id === 'student') { setShowStudents(true);  return; }
+    if (id === 'memory')  { setShowWrongQ(true);    return; }
     if (onEnterBuilding) onEnterBuilding(id);
   };
 
@@ -91,6 +94,13 @@ function VillageScene({ account, village, onBack, onEnterBuilding }) {
           villageName={village?.village_name}
           isTeacher={false}
           onClose={() => setShowStudents(false)}
+        />
+      )}
+
+      {showWrongQ && (
+        <WrongQuestionsModal
+          account={account}
+          onClose={() => setShowWrongQ(false)}
         />
       )}
     </div>

@@ -34,7 +34,7 @@ function DungeonCreationPage() {
       formData.append('materialName', dungeonName.trim());
       formData.append('questionCount', String(questionCount));
 
-      const res = await fetch('http://localhost:5000/api/generate', {
+      const res = await fetch('http://localhost:5001/api/generate', {
         method: 'POST',
         body: formData,
       });

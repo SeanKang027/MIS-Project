@@ -1,88 +1,80 @@
 import { useState } from 'react';
 import SettingsModal from './SettingsModal.jsx';
+import NoticeModal from './NoticeModal.jsx';
+import EnterVillageModal from './EnterVillageModal.jsx'; // ✨ 新增引入
 import '../css/GameHub.css';
-// 引入你的地圖圖片
-import villageMap from '../../assets/phaser_mockup_map.jpg';
 
-function GameHub({ account, onLogout }) {
+import background2 from '../../assets/backgrounds/background2.jpg';
+import logoutImg from '../../assets/logout.png';
+import enterImg from '../../assets/enter.png';
+import notifyImg from '../../assets/notify.png';
+import shopImg from '../../assets/shop.png';
+
+function GameHub({ account, password, onLogout, onRename, onPasswordChange, onEnterVillage }) {
   const [showSettings, setShowSettings] = useState(false);
+  const [showNotice, setShowNotice] = useState(false);
+  const [showEnterModal, setShowEnterModal] = useState(false); // ✨ 狀態控制
+  const [hoveredBuilding, setHoveredBuilding] = useState(null);
 
-  // 進入村莊的功能（例如：切換場景）
-  const handleEnterVillage = () => {
-    alert("正在加載村莊地圖...");
-    // 這裡以後可以串接 Phaser 切換場景的邏輯
-  };
+  const buildings = [
+    { id: 'logout', img: logoutImg, label: 'LogOut', action: onLogout, left: '-5%', top: '42%', width: '28%' },
+    { id: 'enter',  img: enterImg,  label: 'Enter',  action: () => setShowEnterModal(true), left: '30%', top: '21%', width: '14%' },
+    { id: 'notify', img: notifyImg, label: 'Notice', action: () => setShowNotice(true), left: '58%', top: '30%', width: '17%' },
+    { id: 'shop',   img: shopImg,   label: 'Shop',   action: () => alert("商店開啟"), left: '80%', top: '42%', width: '17%' },
+  ];
 
   return (
     <div className="game-hub-layer">
-      
-      {/* --- ✨ 1. 精緻化的右上角狀態列 --- */}
       <div className="hub-status-bar">
-        <div className="player-badge">
-          <span className="player-icon">👤</span>
+        <div className="avatar-placeholder" style={{ background: '#4a90d9' }}>
+          {account ? account[0].toUpperCase() : "?"}
+        </div>
+        <div className="player-info">
           <span className="player-name-text">{account || "冒險者"}</span>
+          <span className="player-role-tag">STUDENT</span>
         </div>
         <div className="status-divider"></div>
-        {/* ✨ 設定按鈕，這裡我們加上精緻的樣式 */}
-        <button 
-          className="settings-icon-btn" 
-          onClick={() => setShowSettings(true)}
-          title="系統設定"
-        >
-          ⚙️
-        </button>
+        <button className="settings-icon-btn" onClick={() => setShowSettings(true)}>⚙️</button>
       </div>
 
-      {/* --- ✨ 2. 中央互動式地圖區域 --- */}
-      <div id="phaser-village-container" className="village-interactive-map">
-        <img src={villageMap} className="map-bg" alt="Village Map" />
-        
-        {/* ✨ 功能點擊區域 (隱形或半透明，精確覆蓋建築物) */}
-        <div className="map-overlay">
-          {/* 左一房子: 登出 */}
-          <div 
-            className="click-region house-logout" 
-            onClick={onLogout}
-            title="登出遊戲"
-          >
-            <span className="hover-hint">LogOut</span>
-          </div>
-          
-          {/* 左二武器店: 進入村莊 */}
-          <div 
-            className="click-region house-village" 
-            onClick={handleEnterVillage}
-            title="進入村莊"
-          >
-            <span className="hover-hint">Enter</span>
-          </div>
-          
-          {/* 左三公告欄: 通知 */}
-          <div 
-            className="click-region board-notice" 
-            onClick={() => alert("公告欄：目前沒有新通知")}
-            title="查看通知"
-          >
-            <span className="hover-hint">Notice</span>
-          </div>
-          
-          {/* 最右商店: 商店 */}
-          <div 
-            className="click-region house-shop" 
-            onClick={() => alert("商店介面正在加載...")}
-            title="進入商店"
-          >
-            <span className="hover-hint">Shop</span>
-          </div>
+      <div className="village-interactive-map">
+        <img src={background2} className="map-bg-fixed" alt="Village Background" />
+        <div className="objects-layer">
+          {buildings.map((b) => (
+            <div 
+              key={b.id}
+              className={`interactive-building ${hoveredBuilding === b.id ? 'is-scaling' : ''}`}
+              style={{ left: b.left, top: b.top, width: b.width }}
+              onMouseEnter={() => setHoveredBuilding(b.id)}
+              onMouseLeave={() => setHoveredBuilding(null)}
+              onClick={b.action}
+            >
+              <img
+                src={b.img}
+                className="building-sprite"
+                style={{ width: '100%' }}
+                alt={b.label}
+              />
+              {hoveredBuilding === b.id && (
+                <div className="building-tooltip">{b.label}</div>
+              )}
+            </div>
+          ))}
         </div>
-
-        {/* 預留給 Phaser 掛載的 Layer */}
-        <div id="phaser-canvas-layer"></div>
       </div>
 
-      {/* --- 3. 設定彈窗 --- */}
-      {showSettings && (
-        <SettingsModal onClose={() => setShowSettings(false)} />
+      {/* 彈窗組件掛載 */}
+      {showNotice && <NoticeModal account={account} onClose={() => setShowNotice(false)} />}
+      {showSettings && <SettingsModal account={account} password={password} onClose={() => setShowSettings(false)} onRename={onRename} onPasswordChange={onPasswordChange} />}
+      
+      {/* ✨ Enter 彈窗 */}
+      {showEnterModal && (
+        <EnterVillageModal
+          account={account}
+          onClose={() => setShowEnterModal(false)}
+          onEnterSelf={() => {}}
+          onEnterOther={(village) => { setShowEnterModal(false); onEnterVillage(village); }}
+        />
       )}
     </div>
   );

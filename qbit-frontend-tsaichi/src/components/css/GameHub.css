@@ -1,176 +1,162 @@
-/* --- 遊戲主畫面容器 (Flex 佈局) --- */
+/* src/components/css/GameHub.css */
+
+/* --- 1. 遊戲主畫面容器 --- */
 .game-hub-layer {
-  width: 100vw;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
+  width: 100%;
+  height: 100%;
   position: relative;
   overflow: hidden;
-  background-color: #000; /* 底部填黑 */
+  /* ✨ 關鍵：確保容器本身沒有底色干擾 */
+  background-color: transparent; 
 }
 
-/* --- ✨ 1. 精緻化狀態列 (右上角) --- */
-.hub-status-bar {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  display: flex;
-  align-items: center;
-  background: rgba(0, 0, 0, 0.7); /* 半透明黑底 */
-  border: 4px solid #fff; /* 像素白框 */
-  padding: 10px 20px;
-  border-radius: 8px; /* 稍微圓角 */
-  z-index: 20; /* 確保在最上層 */
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5); /* 復古陰影 */
-}
-
-.player-badge {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #fff;
-  font-family: 'Courier New', Courier, monospace;
-  font-weight: bold;
-}
-
-.player-icon {
-  font-size: 24px;
-  background: #fff;
-  color: #333;
-  width: 35px;
-  height: 35px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 50%; /* 圓形頭像 */
-  border: 2px solid #000;
-}
-
-.player-name-text {
-  font-size: 18px;
-  letter-spacing: 1px;
-}
-
-.status-divider {
-  width: 2px;
-  height: 30px;
-  background-color: #fff;
-  margin: 0 15px;
-}
-
-.settings-icon-btn {
-  background: none;
-  border: none;
-  color: #fff;
-  font-size: 30px;
-  cursor: pointer;
-  transition: transform 0.2s, color 0.2s;
-  font-family: Arial, sans-serif; /* 齒輪符號 */
-}
-
-.settings-icon-btn:hover {
-  transform: rotate(90deg) scale(1.1); /* 滑鼠移上去稍微放大並旋轉 */
-  color: #FFD700; /* 變成金色 */
-}
-
-/* --- ✨ 2. 互動式地圖區域 --- */
-.village-interactive-map {
-  flex: 1; /* 佔滿剩餘高度 */
-  width: 100%;
-  position: relative; /* 為了讓圖片定位 */
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.map-bg {
-  height: 100%; /* 高度填滿 */
-  width: auto;   /* 寬度依比例縮放 */
-  object-fit: contain; /* 確保整張圖完整顯示 */
-  image-rendering: pixelated; /* 像素風清晰 */
-}
-
-/* --- ✨ 3. 點擊區域定位 (核心部分) --- */
-.map-overlay {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%); /* 水平居中 */
-  height: 100%;
-  aspect-ratio: 16/9; /* 根據你的圖片比例調整 */
-  z-index: 5; /* 在 Phaser Canvas 下面，防止蓋住 Phaser */
-}
-
-.click-region {
-  position: absolute;
-  /* 測試用：把 border 打開可以看到區域在哪 */
-  /* border: 2px solid red;  */
-  cursor: pointer;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transition: background 0.3s;
-}
-
-/* 當滑鼠移上去時，顯示半透明提示 */
-.click-region:hover {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.hover-hint {
-  color: #fff;
-  font-family: 'Courier New', Courier, monospace;
-  font-weight: bold;
-  font-size: 16px;
-  text-shadow: 2px 2px 0 #000;
-  opacity: 0; /* 平時隱藏 */
-  transition: opacity 0.3s;
-}
-
-.click-region:hover .hover-hint {
-  opacity: 1; /* 滑鼠移上去顯示 */
-}
-
-/* ✨ 這裡你需要手動微調百分比，直到完美覆蓋地圖上的建築物 */
-/* 左一房子: 登出 */
-.house-logout {
-  width: 15%;
-  height: 30%;
-  left: 5%;
-  top: 55%;
-}
-
-/* 左二武器店: 進入村莊 */
-.house-village {
-  width: 20%;
-  height: 40%;
-  left: 25%;
-  top: 45%;
-}
-
-/* 左三公告欄: 通知 */
-.board-notice {
-  width: 10%;
-  height: 25%;
-  left: 55%;
-  top: 60%;
-}
-
-/* 最右商店: 商店 */
-.house-shop {
-  width: 25%;
-  height: 45%;
-  left: 70%;
-  top: 40%;
-}
-
-/* Phaser 掛載層 (確保在最底層) */
-#phaser-canvas-layer {
+/* --- 2. 背景設定 (精確控制比例) --- */
+.map-bg-fixed {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 1;
+  /* ✨ 關鍵：強制拉伸圖片以填滿容器，解決黑色塊問題 */
+  object-fit: fill; 
+  /* 如果你不希望圖片拉伸失真，可以用 cover，但要確保父容器比例一致 */
+  /* object-fit: cover; */
+  
+  image-rendering: pixelated; /* 保持像素銳利 */
+  z-index: 1; /* 最底層 */
+}
+
+/* --- 3. 物件互動層 --- */
+.objects-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10; /* 在背景上面 */
+  /* ✨ 關鍵：確保互動層本身不遮擋滑鼠事件 */
+  pointer-events: none; 
+}
+
+.interactive-building {
+  position: absolute;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  
+  /* ✨ 關鍵修正：確保 transform 是從圖片的底部中心開始 */
+  /* 這樣放大時，底部（腳下）的位置才不會跑掉 */
+  transform-origin: bottom center; 
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.building-sprite {
+  /* 視情況調整大小，如果覺得太小可以改回 120px */
+  width: 110px; 
+  height: auto;
+  image-rendering: pixelated;
+}
+
+
+/* ✨ 滑鼠移入放大效果微調 */
+.interactive-building.is-scaling {
+  /* 放大比例縮小一點，並向上浮動一點點即可 */
+  transform: scale(1.2) translateY(-3px); 
+  z-index: 100;
+}
+
+/* 提示標籤樣式 (保持原樣，確保 z-index 足夠) */
+.building-tooltip {
+  position: absolute;
+  top: -45px;
+  background: rgba(0, 0, 0, 0.8);
+  color: #FFD700;
+  padding: 4px 12px;
+  font-family: 'Cubic 11', sans-serif;
+  font-size: 13px;
+  border: 2px solid #fff;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 101;
+}
+
+/* --- 狀態列 --- */
+.hub-status-bar {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 24px 16px 16px;
+}
+
+.avatar-placeholder {
+  width: 72px;
+  height: 72px;
+  background: #4a90d9;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 26px;
+  color: #fff;
+  flex-shrink: 0;
+  text-shadow: 1px 2px 4px rgba(0,0,0,0.3);
+}
+
+.player-info {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.player-name-text {
+  font-family: 'Cubic 11', 'Courier New', monospace;
+  font-size: 22px;
+  font-weight: bold;
+  color: #1a1a2e;
+  line-height: 1;
+}
+
+.player-role-tag {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  font-weight: bold;
+  color: rgba(60, 60, 100, 0.75);
+  letter-spacing: 2px;
+}
+
+.status-divider {
+  width: 1.5px;
+  height: 50px;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 2px;
+}
+
+.settings-icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 28px;
+  padding: 4px;
+  line-height: 1;
+  opacity: 0.7;
+  transition: opacity 0.15s, transform 0.2s;
+}
+
+.settings-icon-btn:hover {
+  opacity: 1;
+  transform: rotate(45deg);
 }

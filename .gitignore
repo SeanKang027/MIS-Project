@@ -1,39 +1,43 @@
-# Logs
-logs
+# ── 依賴套件 ────────────────────────────────────────────────
+node_modules/
+
+# ── 環境變數（保護資料庫密碼與 API Key）──────────────────────
+.env
+.env.local
+.env.*.local
+server/.env
+qbit-backend/.env
+
+# ── 編譯產出 ─────────────────────────────────────────────────
+dist/
+dist-ssr/
+**/dist/
+
+# ── 後端暫存資料（上傳檔案與 AI 出題結果）──────────────────
+server/uploads/
+server/outcome/
+
+# ── Log 檔 ──────────────────────────────────────────────────
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
+# ── 作業系統雜物 ─────────────────────────────────────────────
+.DS_Store
+Thumbs.db
 
-# Editor directories and files
+# ── 編輯器設定 ───────────────────────────────────────────────
 .vscode/*
 !.vscode/extensions.json
 .idea
-.DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
 
-# 忽略依賴套件 (前後端都會被忽略)
-node_modules/
-
-# 忽略環境變數 (保護你的資料庫密碼)
-.env
-server/.env
-client/.env
-
-# 忽略編譯產出 (Vite 產生的檔案)
-client/dist/
-
-# 忽略作業系統雜物
-.DS_Store
-Thumbs.db
+# ── 其他 ─────────────────────────────────────────────────────
+*.local

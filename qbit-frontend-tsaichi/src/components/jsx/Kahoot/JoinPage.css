@@ -1,0 +1,115 @@
+.join-page {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.join-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* ── 面板 ── */
+.join-panel {
+  position: relative;
+  z-index: 1;
+  width: clamp(320px, 43vw, 680px);
+}
+
+.join-panel-img {
+  width: 100%;
+  display: block;
+}
+
+/* ── 疊在面板黑色區域的內容 ── */
+.join-content {
+  position: absolute;
+  top: 18%;
+  left: 11%;
+  right: 11%;
+  bottom: 25%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+/* ── 輸入框（灰色按鈕圖 + 文字疊加） ── */
+.join-input-wrapper {
+  position: relative;
+  width: 42%;
+}
+
+.join-input-bg {
+  width: 100%;
+  display: block;
+}
+
+.join-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  text-align: center;
+  font-size: 14px;
+  font-family: 'Courier New', Courier, monospace;
+  color: #222;
+  cursor: text;
+}
+
+.join-input::placeholder {
+  color: #666;
+}
+
+/* ── ENTER 按鈕 ── */
+.join-enter-btn {
+  position: relative;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  width:  40%;
+  transition: transform 0.1s ease, filter 0.1s ease;
+}
+
+.join-enter-btn:hover {
+  filter: brightness(1.1);
+}
+
+.join-enter-btn:active {
+  transform: scale(0.96);
+}
+
+.join-enter-img {
+  width: 100%;
+  display: block;
+}
+
+.join-enter-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 8%;
+  color: #fff;
+  font-size: 14px;
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: 800;
+  letter-spacing: 3px;
+  pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}

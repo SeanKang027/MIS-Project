@@ -546,4 +546,3 @@ ALTER TABLE ONLY public.village_member
 --
 
 \unrestrict N8l8J6D8SAzGvTQwUbolMrXCrWQorFBwbL8W5VDTuIUdOjZB2OBVjxIQgogYZ0O
-

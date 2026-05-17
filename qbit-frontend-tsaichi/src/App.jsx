@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
+import { useAudio } from './utils/AudioContext.jsx'
 import bgImage from './assets/backgrounds/background1.jpg' 
 import titleImg from './assets/qbit_logo.png'  
 
@@ -19,7 +20,12 @@ import KahootAnswerPage from './components/jsx/Kahoot/KahootAnswerPage.jsx';
 import TeacherPage     from './components/jsx/Kahoot/TeacherPage.jsx';
 
 function App() {
+  const { playBgm } = useAudio()
   const [scene, setScene]           = useState('START')
+
+  useEffect(() => {
+    playBgm('/audio/bgm/main.mp3')
+  }, [playBgm])
   const [userAccount, setUserAccount] = useState('')
   const [userRole, setUserRole]     = useState('')
   const [userPassword, setUserPassword] = useState('')

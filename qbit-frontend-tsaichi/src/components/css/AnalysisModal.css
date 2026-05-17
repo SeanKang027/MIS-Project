@@ -1,0 +1,205 @@
+.analysis-modal {
+  width: 720px;
+  max-height: 640px;
+}
+
+/* ── 頂部選擇器區 ── */
+.analysis-selectors {
+  display: flex;
+  gap: 10px;
+  padding: 12px 20px;
+  border-bottom: 3px solid #000;
+  background: rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.analysis-select {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 2px solid #000;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+  background: #fff;
+  box-shadow: 2px 2px 0 #000;
+  cursor: pointer;
+  outline: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.analysis-select:focus {
+  box-shadow: 3px 3px 0 #000;
+}
+
+/* ── 主體雙欄 ── */
+.analysis-body {
+  min-height: 200px;
+}
+
+.analysis-columns {
+  display: flex;
+  gap: 0;
+  height: 100%;
+}
+
+.analysis-left {
+  flex: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 16px;
+}
+
+.analysis-right {
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-left: 3px solid #ddd;
+  padding-left: 16px;
+}
+
+/* ── 區塊標題 ── */
+.analysis-section-title {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 11px;
+  font-weight: bold;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 2px solid #ddd;
+  padding-bottom: 6px;
+  margin-bottom: 2px;
+}
+
+/* ── 每題答對率長條圖 ── */
+.analysis-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+  max-height: 380px;
+}
+
+.analysis-q-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.analysis-q-label {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 11px;
+  font-weight: bold;
+  width: 28px;
+  flex-shrink: 0;
+  color: #333;
+}
+
+.analysis-bar-track {
+  flex: 1;
+  height: 15px;
+  background: #eee;
+  border: 1px solid #ccc;
+  overflow: hidden;
+}
+
+.analysis-bar-fill {
+  height: 100%;
+  transition: width 0.5s ease;
+}
+
+.analysis-bar-fill.good { background: #27ae60; }
+.analysis-bar-fill.mid  { background: #e67e22; }
+.analysis-bar-fill.bad  { background: #e74c3c; }
+
+.analysis-q-pct {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 11px;
+  font-weight: bold;
+  width: 34px;
+  flex-shrink: 0;
+  text-align: right;
+  color: #333;
+}
+
+.analysis-q-attempted {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 10px;
+  color: #888;
+  width: 38px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.analysis-q-row.clickable {
+  cursor: pointer;
+  border-radius: 2px;
+  padding: 2px 4px;
+  margin: 0 -4px;
+  transition: background 0.15s;
+}
+
+.analysis-q-row.clickable:hover {
+  background: rgba(52, 152, 219, 0.1);
+}
+
+/* ── 學生成績排行 ── */
+.analysis-students {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+  max-height: 380px;
+}
+
+.analysis-student-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.analysis-rank {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 11px;
+  font-weight: bold;
+  width: 26px;
+  flex-shrink: 0;
+  color: #666;
+}
+
+.analysis-student-name {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 11px;
+  width: 72px;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.analysis-student-bar-track {
+  flex: 1;
+  height: 13px;
+  background: #eee;
+  border: 1px solid #ccc;
+  overflow: hidden;
+}
+
+.analysis-student-bar {
+  height: 100%;
+  background: #3498db;
+  transition: width 0.5s ease;
+}
+
+.analysis-student-score {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 11px;
+  font-weight: bold;
+  width: 36px;
+  flex-shrink: 0;
+  text-align: right;
+  color: #333;
+}

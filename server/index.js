@@ -582,6 +582,205 @@ app.delete('/api/wrong-answer/:id', async (req, res) => {
   }
 });
 
+// ── 成績分析 ─────────────────────────────────────────────────
+app.get('/api/analysis/sets', async (req, res) => {
+  try {
+    // 只回傳 MONSTER 地下城（排除 Kahoot/BOSS），以 dungeon.id（timestamp）當日期
+    const { rows } = await db.query(`
+      SELECT DISTINCT ON (qs.set_id)
+             qs.set_id,
+             d.name       AS dungeon_name,
+             d.id         AS dungeon_ts
+      FROM question_set qs
+      JOIN dungeon d ON d.set_id = qs.set_id
+      WHERE d.type = 'MONSTER'
+      ORDER BY qs.set_id DESC, d.id ASC
+    `);
+    res.json({ success: true, sets: rows });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+app.get('/api/analysis/village/:villageId/set/:setId', async (req, res) => {
+  try {
+    const { villageId, setId } = req.params;
+
+    const qRes = await db.query('SELECT detail FROM question WHERE set_id = $1', [setId]);
+    if (!qRes.rows.length) return res.status(404).json({ success: false, message: '題組不存在' });
+    const raw = qRes.rows[0].detail;
+    const detail = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    const { questions } = detail;
+
+    const membersRes = await db.query(`
+      SELECT u.user_name AS account
+      FROM village_member vm
+      JOIN users u ON u.user_id = vm.student_id
+      WHERE vm.village_id = $1
+    `, [villageId]);
+    const members = membersRes.rows.map(r => r.account);
+    const totalMembers = members.length;
+
+    if (totalMembers === 0) {
+      return res.json({
+        success: true,
+        questions: questions.map((q, i) => ({ idx: i, text: q.question, firstCorrectCount: 0, attempted: 0, correctRate: 0 })),
+        students: [],
+        totalMembers: 0,
+        totalQuestions: questions.length,
+      });
+    }
+
+    // 第一次答錯的紀錄（DO NOTHING 保證只存第一次）
+    const wrongRes = await db.query(`
+      SELECT question_idx, student_account
+      FROM wrong_answer
+      WHERE set_id = $1 AND student_account = ANY($2)
+    `, [setId, members]);
+
+    // 最終答對的紀錄（重複答直到對）
+    const dpRes = await db.query(`
+      SELECT DISTINCT dp.question_idx, dp.student_account
+      FROM dungeon_progress dp
+      WHERE dp.dungeon_id IN (SELECT id FROM dungeon WHERE set_id = $1)
+        AND dp.answered_correctly = TRUE
+        AND dp.student_account = ANY($2)
+    `, [setId, members]);
+
+    // 每題：建立「答錯學生」和「最終答對學生」的 Set
+    const wrongByQ = {};
+    wrongRes.rows.forEach(({ question_idx, student_account }) => {
+      if (!wrongByQ[question_idx]) wrongByQ[question_idx] = new Set();
+      wrongByQ[question_idx].add(student_account);
+    });
+    const dpByQ = {};
+    dpRes.rows.forEach(({ question_idx, student_account }) => {
+      if (!dpByQ[question_idx]) dpByQ[question_idx] = new Set();
+      dpByQ[question_idx].add(student_account);
+    });
+
+    const questionStats = questions.map((q, i) => {
+      const wrongSet = wrongByQ[i] ?? new Set();
+      const dpSet   = dpByQ[i]   ?? new Set();
+      // 第一次就答對 = 最終答對 但 不在答錯名單
+      const firstCorrect = [...dpSet].filter(a => !wrongSet.has(a)).length;
+      // 有答過 = 答錯 UNION 最終答對
+      const attempted = new Set([...wrongSet, ...dpSet]).size;
+      return {
+        idx: i,
+        text: q.question,
+        firstCorrectCount: firstCorrect,
+        attempted,
+        correctRate: attempted > 0 ? firstCorrect / attempted : 0,
+      };
+    });
+
+    // 每位學生：第一次答對題數
+    const studentStats = members.map(account => {
+      let firstCorrectCount = 0;
+      questions.forEach((_, i) => {
+        const inDp    = dpByQ[i]?.has(account);
+        const inWrong = wrongByQ[i]?.has(account);
+        if (inDp && !inWrong) firstCorrectCount++;
+      });
+      return { account, firstCorrectCount };
+    }).sort((a, b) => b.firstCorrectCount - a.firstCorrectCount);
+
+    res.json({
+      success: true,
+      questions: questionStats,
+      students: studentStats.map(s => ({ account: s.account, firstCorrectCount: s.firstCorrectCount })),
+      totalMembers,
+      totalQuestions: questions.length,
+    });
+  } catch (err) {
+    console.error('[analysis]', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+app.get('/api/analysis/village/:villageId/set/:setId/question/:questionIdx', async (req, res) => {
+  try {
+    const { villageId, setId, questionIdx } = req.params;
+    const qIdx = parseInt(questionIdx);
+
+    const qRes = await db.query('SELECT detail FROM question WHERE set_id = $1', [setId]);
+    if (!qRes.rows.length) return res.status(404).json({ success: false, message: '題組不存在' });
+    const raw = qRes.rows[0].detail;
+    const detail = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    const q = detail.questions[qIdx];
+    if (!q) return res.status(404).json({ success: false, message: '題目不存在' });
+
+    const membersRes = await db.query(`
+      SELECT u.user_name AS account
+      FROM village_member vm
+      JOIN users u ON u.user_id = vm.student_id
+      WHERE vm.village_id = $1
+    `, [villageId]);
+    const members = membersRes.rows.map(r => r.account);
+
+    if (!members.length) {
+      return res.json({
+        success: true,
+        question: q.question,
+        options: q.options,
+        correct_idx: q.answer_index,
+        option_counts: [0, 0, 0, 0],
+        attempted: 0,
+        first_correct_count: 0,
+      });
+    }
+
+    // 每個選項被選幾次（答錯學生，只記第一次）
+    const wrongRes = await db.query(`
+      SELECT student_idx, COUNT(*)::int AS cnt
+      FROM wrong_answer
+      WHERE set_id = $1 AND question_idx = $2 AND student_account = ANY($3)
+      GROUP BY student_idx
+    `, [setId, qIdx, members]);
+
+    const option_counts = [0, 0, 0, 0];
+    let totalWrong = 0;
+    wrongRes.rows.forEach(r => {
+      if (r.student_idx >= 0 && r.student_idx <= 3) {
+        option_counts[r.student_idx] = r.cnt;
+        totalWrong += r.cnt;
+      }
+    });
+
+    // 第一次就答對的人數 = 最終答對 且 不在 wrong_answer
+    const correctRes = await db.query(`
+      SELECT COUNT(DISTINCT dp.student_account)::int AS cnt
+      FROM dungeon_progress dp
+      WHERE dp.dungeon_id IN (SELECT id FROM dungeon WHERE set_id = $1)
+        AND dp.question_idx = $2
+        AND dp.answered_correctly = TRUE
+        AND dp.student_account = ANY($3)
+        AND dp.student_account NOT IN (
+          SELECT student_account FROM wrong_answer
+          WHERE set_id = $1 AND question_idx = $2 AND student_account = ANY($3)
+        )
+    `, [setId, qIdx, members]);
+
+    const firstCorrect = correctRes.rows[0]?.cnt ?? 0;
+    // 第一次就答對的人選了正確選項
+    option_counts[q.answer_index] += firstCorrect;
+
+    res.json({
+      success: true,
+      question: q.question,
+      options: q.options,
+      correct_idx: q.answer_index,
+      option_counts,
+      attempted: totalWrong + firstCorrect,
+      first_correct_count: firstCorrect,
+    });
+  } catch (err) {
+    console.error('[analysis question]', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 // ── Socket.io 遊戲邏輯 ───────────────────────────────────────
 require('./socket/gameSocket')(io);
 

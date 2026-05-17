@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import "../css/SettingsModal.css";
+import { useAudio } from '../../utils/AudioContext.jsx';
 
 function SettingsModal({ account, password, onClose, onRename, onPasswordChange }) {
   const [showPassword, setShowPassword] = useState(false);
@@ -8,6 +9,7 @@ function SettingsModal({ account, password, onClose, onRename, onPasswordChange 
   const [currentPw, setCurrentPw]       = useState('');
   const [newPw, setNewPw]               = useState('');
   const [confirmPw, setConfirmPw]       = useState('');
+  const { bgmVolume, setBgmVolume, sfxVolume, setSfxVolume } = useAudio();
 
   useEffect(() => { setNewName(account); }, [account]);
 
@@ -56,12 +58,20 @@ function SettingsModal({ account, password, onClose, onRename, onPasswordChange 
           <div className="setting-group">
             <h3>AUDIO</h3>
             <div className="setting-row">
-              <label>背景音效 (BGM)</label>
-              <input type="range" min="0" max="100" />
+              <label>背景音樂 (BGM) {bgmVolume}%</label>
+              <input
+                type="range" min="0" max="100"
+                value={bgmVolume}
+                onChange={(e) => setBgmVolume(Number(e.target.value))}
+              />
             </div>
             <div className="setting-row">
-              <label>遊戲音效 (SFX)</label>
-              <input type="range" min="0" max="100" />
+              <label>遊戲音效 (SFX) {sfxVolume}%</label>
+              <input
+                type="range" min="0" max="100"
+                value={sfxVolume}
+                onChange={(e) => setSfxVolume(Number(e.target.value))}
+              />
             </div>
           </div>
 

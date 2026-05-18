@@ -75,9 +75,9 @@ function LeaderboardPanel({ players = [] }) {
   );
 }
 
-function KahootAnswerPage() {
-  const { state } = useLocation();
-  const code = state?.code;
+function KahootAnswerPage({ code: codeProp, onBack }) {
+  const locationState = (() => { try { return useLocation().state; } catch { return null; } })();
+  const code = codeProp ?? locationState?.code;
 
   const [phase, setPhase] = useState('idle');
   const [questionText, setQuestionText] = useState('');
@@ -257,6 +257,7 @@ function KahootAnswerPage() {
           monsterHp={monsterHp}
           maxHp={maxHp}
           code={code}
+          onBack={onBack}
         />
       )}
 

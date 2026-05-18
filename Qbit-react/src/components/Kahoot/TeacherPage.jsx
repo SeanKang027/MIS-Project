@@ -65,9 +65,9 @@ function LeaderboardPanel({ players = [] }) {
   );
 }
 
-function TeacherPage() {
-  const { state } = useLocation();
-  const setId = state?.setId ?? 1;
+function TeacherPage({ setId: setIdProp, onBack }) {
+  const locationState = (() => { try { return useLocation().state; } catch { return null; } })();
+  const setId = setIdProp ?? locationState?.setId ?? 1;
 
   const [code, setCode] = useState(null);
   const [phase, setPhase] = useState('waiting');
@@ -257,6 +257,7 @@ function TeacherPage() {
           monsterHp={monsterHp}
           maxHp={maxHp}
           code={code}
+          onBack={onBack}
         />
       )}
 

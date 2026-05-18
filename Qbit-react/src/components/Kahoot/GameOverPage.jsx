@@ -10,10 +10,14 @@ import './GameOverPage.css';
 
 const BAR_IMGS = [No1Img, No2Img, No3Img];
 
-function GameOverPage({ win, leaderboard = [], monsterHp, maxHp, code }) {
+function GameOverPage({ win, leaderboard = [], monsterHp, maxHp, code, onBack }) {
   return (
     <div className="go-page">
       <img src={win ? ExitVictory : ExitDefeat} alt="bg" className="go-bg" />
+
+      {onBack && (
+        <button className="go-back-btn" onClick={onBack}>← BACK</button>
+      )}
 
       {/* 左：怪物 */}
       <div className="go-left">

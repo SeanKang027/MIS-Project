@@ -118,6 +118,27 @@
   animation: go-slide 0.35s ease both;
 }
 
+/* ── Back 按鈕 ── */
+.go-back-btn {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 10;
+  background: rgba(0,0,0,0.5);
+  border: 2px solid rgba(255,255,255,0.5);
+  color: #fff;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 8px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  letter-spacing: 2px;
+  transition: background 0.15s ease;
+}
+.go-back-btn:hover { background: rgba(255,255,255,0.2); }
+.go-back-btn:active { transform: scale(0.96); }
+
 .go-extra-rank { font-size: 16px; width: 24px; text-align: center; }
 .go-extra-name { flex: 1; font-size: 16px; font-weight: 700; }
 .go-extra-score { font-size: 15px; font-weight: 900; }

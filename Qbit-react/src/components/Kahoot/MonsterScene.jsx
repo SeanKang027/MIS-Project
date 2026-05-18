@@ -35,7 +35,7 @@ function MonsterScene({ monsterHp, maxHp, code }) {
         const cy = h * 0.6;
 
         const monster = this.add.image(cx, cy, 'monster');
-        const scale = (h * 0.72) / monster.height;
+        const scale = (h * 0.45) / monster.height;
         monster.setScale(scale);
 
         refs.current.monster = monster;

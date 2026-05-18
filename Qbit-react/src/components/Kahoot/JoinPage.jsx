@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import socket from '../../socket';
 import KahootBackground from '../../assets/Kahoot/KahootBackground.png';
 import PanelImg from '../../assets/Kahoot/Enter.png';
@@ -7,10 +6,9 @@ import GrayButton from '../../assets/Kahoot/GrayBotton.png';
 import PinkButton from '../../assets/material_upload/pink_button.png';
 import './JoinPage.css';
 
-function JoinPage() {
+function JoinPage({ onJoin, onBack: _onBack }) {
   const [code, setCode] = useState('');
   const [nickname, setNickname] = useState('');
-  const navigate = useNavigate();
 
   const handleJoin = () => {
     const trimmedCode = code.trim().toUpperCase();
@@ -19,7 +17,7 @@ function JoinPage() {
 
     socket.emit('join-room', { code: trimmedCode, nickname: trimmedNick }, (res) => {
       if (res.error) { alert(res.error); return; }
-      navigate('/kahoot', { state: { code: trimmedCode } });
+      if (onJoin) onJoin(trimmedCode);
     });
   };
 

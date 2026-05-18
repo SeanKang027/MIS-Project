@@ -9,7 +9,7 @@ import redOpt          from '../../assets/Kahoot/RedOption.png';
 import blueOpt         from '../../assets/Kahoot/BlueOption.png';
 import yellowOpt       from '../../assets/Kahoot/YelloOption.png';
 import greenOpt        from '../../assets/Kahoot/GreenOption.png';
-import playerImg       from '../../assets/player1/playerMan1RightStatic.png';
+import { getCharSprites } from '../../utils/characterSprites.js';
 import './Kahoot/KahootAnswerPage.css';
 import m1  from '../../assets/monster/monster1.png';
 import m2  from '../../assets/monster/monster2.png';
@@ -21,10 +21,6 @@ import m7  from '../../assets/monster/monster7.png';
 import m8  from '../../assets/monster/monster8.png';
 import m9  from '../../assets/monster/monster9.png';
 import m10 from '../../assets/monster/monster10.png';
-import rightStatic from '../../assets/player1/playerMan1RightStatic.png';
-import rightMoving from '../../assets/player1/playerMan1RightMoving.png';
-import leftStatic  from '../../assets/player1/playerMan1LeftStatic.png';
-import leftMoving  from '../../assets/player1/playerMan1LeftMoving.png';
 
 const MONSTER_IMGS = [m1,m2,m3,m4,m5,m6,m7,m8,m9,m10];
 
@@ -101,9 +97,13 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
 
   // ── Phaser ─────────────────────────────────────────────
   useEffect(() => {
+    const _ds = getCharSprites(); // 每次 mount 重新讀
+    const playerImg   = _ds.frontStatic;
+    const rightStatic = _ds.rightStatic, rightMoving = _ds.rightMoving;
+    const leftStatic  = _ds.leftStatic,  leftMoving  = _ds.leftMoving;
     const { W, H } = getViewportSize();
-    const GY        = H * MONSTER_GROUND;  // 怪物用
-    const PY  = H * PLAYER_GROUND;   // player 用
+    const GY        = H * MONSTER_GROUND;
+    const PY  = H * PLAYER_GROUND;
     const slotX = (slot) => MONSTER_START + slot * MONSTER_GAP;
 
     let lastDir = 'Right', stepTimer = 0, stepToggle = false;
@@ -166,7 +166,8 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
         .setOrigin(0,0).setScrollFactor(0).setTileScale(bgScale, bgScale);
       this.physics.world.setBounds(0, -99999, 9999999, 999999);
       this.player = this.physics.add.sprite(PLAYER_START, PY - 20, 'rStatic');
-      this.player.setScale(PLAYER_SCALE).setCollideWorldBounds(true).setDepth(10);
+      const normScale = (H * 0.22) / this.player.height;
+      this.player.setScale(normScale).setCollideWorldBounds(true).setDepth(10);
       this.cameras.main.setBounds(0, 0, 9999999 + W, H);
       this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
       this.cursors = this.input.keyboard.createCursorKeys();

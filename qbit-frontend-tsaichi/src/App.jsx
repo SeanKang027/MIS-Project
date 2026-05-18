@@ -18,6 +18,7 @@ import DungeonScene    from './components/jsx/DungeonScene.jsx';
 import JoinPage        from './components/jsx/Kahoot/JoinPage.jsx';
 import KahootAnswerPage from './components/jsx/Kahoot/KahootAnswerPage.jsx';
 import TeacherPage     from './components/jsx/Kahoot/TeacherPage.jsx';
+import ShopScene       from './components/jsx/ShopScene.jsx';
 
 function App() {
   const { playBgm } = useAudio()
@@ -77,6 +78,7 @@ function App() {
           onRename={(newAccount) => setUserAccount(newAccount)}
           onPasswordChange={(newPw) => setUserPassword(newPw)}
           onEnterVillage={(village) => { setActiveVillage(village); setScene('VILLAGE'); }}
+          onEnterShop={() => setScene('SHOP')}
         />
       )}
 
@@ -172,6 +174,14 @@ function App() {
           onRename={(newAccount) => setUserAccount(newAccount)}
           onPasswordChange={(newPw) => setUserPassword(newPw)}
           onEnterVillage={(village) => { setActiveVillage(village); setScene('TEACHER_VILLAGE'); }}
+          onEnterShop={() => setScene('SHOP')}
+        />
+      )}
+
+      {scene === 'SHOP' && (
+        <ShopScene
+          isTeacher={userRole === 'teacher'}
+          onBack={() => setScene(userRole === 'teacher' ? 'GAME_HUB_TEACHER' : 'GAME_HUB')}
         />
       )}
 

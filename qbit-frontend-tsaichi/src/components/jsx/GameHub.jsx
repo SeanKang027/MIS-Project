@@ -4,13 +4,18 @@ import NoticeModal from './NoticeModal.jsx';
 import EnterVillageModal from './EnterVillageModal.jsx'; // ✨ 新增引入
 import '../css/GameHub.css';
 
-import background2 from '../../assets/backgrounds/background2.jpg';
+import { getHubBg } from '../../utils/backgroundSprites.js';
+import { getCharSprites } from '../../utils/characterSprites.js';
+import { LS_AVATAR_COLOR, DEFAULT_AVATAR_COLOR } from './ShopScene.jsx';
 import logoutImg from '../../assets/logout.png';
 import enterImg from '../../assets/enter.png';
 import notifyImg from '../../assets/notify.png';
 import shopImg from '../../assets/shop.png';
 
-function GameHub({ account, password, onLogout, onRename, onPasswordChange, onEnterVillage }) {
+function GameHub({ account, password, onLogout, onRename, onPasswordChange, onEnterVillage, onEnterShop }) {
+  const background2   = getHubBg().src;
+  const charPreview   = getCharSprites().preview;
+  const avatarColor   = localStorage.getItem(LS_AVATAR_COLOR) || DEFAULT_AVATAR_COLOR;
   const [showSettings, setShowSettings] = useState(false);
   const [showNotice, setShowNotice] = useState(false);
   const [showEnterModal, setShowEnterModal] = useState(false); // ✨ 狀態控制
@@ -20,14 +25,16 @@ function GameHub({ account, password, onLogout, onRename, onPasswordChange, onEn
     { id: 'logout', img: logoutImg, label: 'LogOut', action: onLogout, left: '-5%', top: '42%', width: '28%' },
     { id: 'enter',  img: enterImg,  label: 'Enter',  action: () => setShowEnterModal(true), left: '30%', top: '21%', width: '14%' },
     { id: 'notify', img: notifyImg, label: 'Notice', action: () => setShowNotice(true), left: '58%', top: '30%', width: '17%' },
-    { id: 'shop',   img: shopImg,   label: 'Shop',   action: () => alert("商店開啟"), left: '80%', top: '42%', width: '17%' },
+    { id: 'shop',   img: shopImg,   label: 'Shop',   action: () => onEnterShop?.(), left: '80%', top: '42%', width: '17%' },
   ];
 
   return (
     <div className="game-hub-layer">
       <div className="hub-status-bar">
-        <div className="avatar-placeholder" style={{ background: '#4a90d9' }}>
-          {account ? account[0].toUpperCase() : "?"}
+        <div className="avatar-placeholder" style={{ background: avatarColor, overflow: 'hidden', padding: 0 }}>
+          {charPreview
+            ? <img src={charPreview} alt="avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center', imageRendering: 'pixelated' }} />
+            : account ? account[0].toUpperCase() : "?"}
         </div>
         <div className="player-info">
           <span className="player-name-text">{account || "冒險者"}</span>

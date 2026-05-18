@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as Phaser from 'phaser';
 import { getViewportSize } from '../../utils/viewportSize';
 
-import bgImg        from '../../assets/backgrounds/backgroundVillage1.png';
+import { getVillageBg } from '../../utils/backgroundSprites.js';
 import startImg     from '../../assets/start.png';
 import pipe1Img     from '../../assets/pipe/greenPipe1.png';
 import pipe2Img     from '../../assets/pipe/greenPipe2.png';
@@ -10,14 +10,7 @@ import pipe3Img     from '../../assets/pipe/greenPipe3.png';
 import redPipe1Img  from '../../assets/pipe/redPipe1.png';
 import redPipe2Img  from '../../assets/pipe/redPipe2.png';
 
-import frontStatic  from '../../assets/player1/playerMan1FrontStatic.png';
-import frontMoving  from '../../assets/player1/playerMan1FrontMoving.png';
-import backStatic   from '../../assets/player1/playerMan1BackStatic.png';
-import backMoving   from '../../assets/player1/playerMan1BackMoving.png';
-import leftStatic   from '../../assets/player1/playerMan1LeftStatic.png';
-import leftMoving   from '../../assets/player1/playerMan1LeftMoving.png';
-import rightStatic  from '../../assets/player1/playerMan1RightStatic.png';
-import rightMoving  from '../../assets/player1/playerMan1RightMoving.png';
+import { getCharSprites } from '../../utils/characterSprites.js';
 
 // ── 調整區 ──────────────────────────────────────────────
 const PLAYER_SPEED   = 300;
@@ -67,6 +60,12 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
   }, []);
 
   useEffect(() => {
+    const bgImg = getVillageBg().src;
+    const _cs = getCharSprites(); // 每次 mount 重新讀 localStorage
+    const frontStatic = _cs.frontStatic, frontMoving = _cs.frontMoving;
+    const backStatic  = _cs.backStatic,  backMoving  = _cs.backMoving;
+    const leftStatic  = _cs.leftStatic,  leftMoving  = _cs.leftMoving;
+    const rightStatic = _cs.rightStatic, rightMoving = _cs.rightMoving;
     const { W, H }  = getViewportSize();
     const GROUND_Y  = H * GROUND_RATIO;
     const WORLD_W   = 999999;
@@ -100,7 +99,7 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
     function addPipeSprite(d) {
       if (!d.pipeKey || !this.textures.exists(d.pipeKey)) return null;
       const isBoss = d.type === 'BOSS';
-      const scale  = isBoss ? 0.50 : 0.38;
+      const scale  = isBoss ? 0.65 : 0.28;   // red 大、green 小
       const sprite = this.add.image(d.worldX, GROUND_Y + 80 * SR, d.pipeKey);
       sprite.setOrigin(0.5, 1);
       sprite.setScale(scale * 1.5 * SR);
@@ -116,7 +115,10 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
     }
 
     function create() {
-      const bgScale = H / BG_HEIGHT;
+      // 動態讀取圖片高度，不用硬寫 BG_HEIGHT
+      const bgTexH = this.textures.get('bg').source[0].height || BG_HEIGHT;
+      const bgScale = H / bgTexH;
+      this.bgScale = bgScale; // 存起來給 update 用
       this.bgTile = this.add.tileSprite(0, 0, W, H, 'bg')
         .setOrigin(0, 0)
         .setScrollFactor(0)
@@ -130,8 +132,9 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
 
       if (!isTeacher) {
         this.physics.world.setBounds(DOOR_X + 80, -99999, WORLD_W, 999999);
-        this.player = this.physics.add.sprite(PLAYER_START_X, GROUND_Y - 20 * SR, 'rightStatic');
-        this.player.setScale(PLAYER_SCALE * SR);
+        this.player = this.physics.add.sprite(PLAYER_START_X, GROUND_Y + 5 * SR, 'rightStatic');
+        const normScale = (H * 0.22) / this.player.height;
+        this.player.setScale(normScale);
         this.player.setCollideWorldBounds(true);
         this.player.setDepth(10);
         this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
@@ -148,7 +151,7 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
 
     function update(_, delta) {
       const { cursors } = this;
-      const bgScale = H / BG_HEIGHT;
+      const bgScale = this.bgScale || H / BG_HEIGHT;
 
       if (isTeacher) {
         // 教師：鍵盤左右捲動 camera

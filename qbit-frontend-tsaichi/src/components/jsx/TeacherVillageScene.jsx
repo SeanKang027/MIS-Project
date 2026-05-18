@@ -2,6 +2,7 @@ import { useState } from 'react';
 import '../css/VillageScene.css';
 import StudentListModal from './StudentListModal.jsx';
 import SendNoticeModal from './SendNoticeModal.jsx';
+import AnalysisModal from './AnalysisModal.jsx';
 
 import background3   from '../../assets/backgrounds/background3.jpg';
 import doorImg       from '../../assets/3_door.PNG';
@@ -14,6 +15,7 @@ function TeacherVillageScene({ account, village, onBack, onEnterBuilding }) {
   const [hoveredBuilding, setHoveredBuilding] = useState(null);
   const [showStudents,    setShowStudents]    = useState(false);
   const [showNotice,      setShowNotice]      = useState(false);
+  const [showAnalysis,    setShowAnalysis]    = useState(false);
 
   const buildings = [
     { id: 'door',     img: doorImg,      label: 'Door',     left: '38%', top: '9%',  width: '27%', ghost: true },
@@ -24,8 +26,9 @@ function TeacherVillageScene({ account, village, onBack, onEnterBuilding }) {
   ];
 
   const handleClick = (id) => {
-    if (id === 'student') { setShowStudents(true); return; }
-    if (id === 'publish') { setShowNotice(true);   return; }
+    if (id === 'student')  { setShowStudents(true);  return; }
+    if (id === 'publish')  { setShowNotice(true);    return; }
+    if (id === 'analysis') { setShowAnalysis(true);  return; }
     if (onEnterBuilding) onEnterBuilding(id);
   };
 
@@ -83,6 +86,14 @@ function TeacherVillageScene({ account, village, onBack, onEnterBuilding }) {
           villageId={village?.village_id}
           villageName={village?.village_name}
           onClose={() => setShowNotice(false)}
+        />
+      )}
+
+      {showAnalysis && (
+        <AnalysisModal
+          account={account}
+          villageId={village?.village_id}
+          onClose={() => setShowAnalysis(false)}
         />
       )}
     </div>

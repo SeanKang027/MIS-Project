@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
+import { useAudio } from './utils/AudioContext.jsx'
 import bgImage from './assets/backgrounds/background1.jpg' 
 import titleImg from './assets/qbit_logo.png'  
 
@@ -17,9 +18,15 @@ import DungeonScene    from './components/jsx/DungeonScene.jsx';
 import JoinPage        from './components/jsx/Kahoot/JoinPage.jsx';
 import KahootAnswerPage from './components/jsx/Kahoot/KahootAnswerPage.jsx';
 import TeacherPage     from './components/jsx/Kahoot/TeacherPage.jsx';
+import ShopScene       from './components/jsx/ShopScene.jsx';
 
 function App() {
+  const { playBgm } = useAudio()
   const [scene, setScene]           = useState('START')
+
+  useEffect(() => {
+    playBgm('/audio/bgm/main.mp3')
+  }, [playBgm])
   const [userAccount, setUserAccount] = useState('')
   const [userRole, setUserRole]     = useState('')
   const [userPassword, setUserPassword] = useState('')
@@ -71,6 +78,7 @@ function App() {
           onRename={(newAccount) => setUserAccount(newAccount)}
           onPasswordChange={(newPw) => setUserPassword(newPw)}
           onEnterVillage={(village) => { setActiveVillage(village); setScene('VILLAGE'); }}
+          onEnterShop={() => setScene('SHOP')}
         />
       )}
 
@@ -166,6 +174,14 @@ function App() {
           onRename={(newAccount) => setUserAccount(newAccount)}
           onPasswordChange={(newPw) => setUserPassword(newPw)}
           onEnterVillage={(village) => { setActiveVillage(village); setScene('TEACHER_VILLAGE'); }}
+          onEnterShop={() => setScene('SHOP')}
+        />
+      )}
+
+      {scene === 'SHOP' && (
+        <ShopScene
+          isTeacher={userRole === 'teacher'}
+          onBack={() => setScene(userRole === 'teacher' ? 'GAME_HUB_TEACHER' : 'GAME_HUB')}
         />
       )}
 

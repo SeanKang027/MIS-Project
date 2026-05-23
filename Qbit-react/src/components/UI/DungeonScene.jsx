@@ -9,7 +9,7 @@ import redOpt          from '../../assets/Kahoot/RedOption.png';
 import blueOpt         from '../../assets/Kahoot/BlueOption.png';
 import yellowOpt       from '../../assets/Kahoot/YelloOption.png';
 import greenOpt        from '../../assets/Kahoot/GreenOption.png';
-import playerImg       from '../../assets/tsaichi/player1/playerMan1RightStatic.png';
+import { getCharSprites } from './characterSprites.js';
 import '../Kahoot/KahootAnswerPage.css';
 import m1  from '../../assets/tsaichi/monster/monster1.png';
 import m2  from '../../assets/tsaichi/monster/monster2.png';
@@ -21,10 +21,6 @@ import m7  from '../../assets/tsaichi/monster/monster7.png';
 import m8  from '../../assets/tsaichi/monster/monster8.png';
 import m9  from '../../assets/tsaichi/monster/monster9.png';
 import m10 from '../../assets/tsaichi/monster/monster10.png';
-import rightStatic from '../../assets/tsaichi/player1/playerMan1RightStatic.png';
-import rightMoving from '../../assets/tsaichi/player1/playerMan1RightMoving.png';
-import leftStatic  from '../../assets/tsaichi/player1/playerMan1LeftStatic.png';
-import leftMoving  from '../../assets/tsaichi/player1/playerMan1LeftMoving.png';
 
 const MONSTER_IMGS = [m1,m2,m3,m4,m5,m6,m7,m8,m9,m10];
 
@@ -42,17 +38,18 @@ const BTN_CFG = [
 const PLAYER_SPEED  = 280;
 const PLAYER_SCALE  = 1.4;
 const BG_HEIGHT     = 544;
-const PLAYER_GROUND = 0.65;   // player 高度（往上調小）
+const PLAYER_GROUND = 0.70;   // player 高度（往上調小）
 const MONSTER_GROUND = 0.83;  // 怪物高度（往下調大）
 const PLAYER_START  = 250;
 const MONSTER_START = 900;
 const MONSTER_GAP   = 1100;  // 怪物間距寬一點
-const PROXIMITY     = 160;
+const PROXIMITY     = 200;
 const MONSTER_SCALE = 0.50;
 const BATTLE_COOLDOWN = 1000; // 答完後不立即觸發（ms）
 // ─────────────────────────────────────────────────────────
 
 export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
+  const playerImg = getCharSprites(account).frontStatic;
   const containerRef  = useRef(null);
   const gameRef       = useRef(null);
   const callbackRef   = useRef({});
@@ -101,9 +98,13 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
 
   // ── Phaser ─────────────────────────────────────────────
   useEffect(() => {
+    const _ds = getCharSprites(account); // 每次 mount 重新讀
+    const playerImg   = _ds.frontStatic;
+    const rightStatic = _ds.rightStatic, rightMoving = _ds.rightMoving;
+    const leftStatic  = _ds.leftStatic,  leftMoving  = _ds.leftMoving;
     const { W, H } = getViewportSize();
-    const GY        = H * MONSTER_GROUND;  // 怪物用
-    const PY  = H * PLAYER_GROUND;   // player 用
+    const GY        = H * MONSTER_GROUND;
+    const PY  = H * PLAYER_GROUND;
     const slotX = (slot) => MONSTER_START + slot * MONSTER_GAP;
 
     let lastDir = 'Right', stepTimer = 0, stepToggle = false;
@@ -146,6 +147,7 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
         const x = slotX(nextSlot);
         exitSp = scene.add.image(x, GY, 'exitImg').setOrigin(0.5, 1).setDepth(5);
         exitSp.setScale((H * 0.55) / exitSp.height);
+        scene.tweens.add({ targets: exitSp, y: GY - 20, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       },
     };
 
@@ -165,7 +167,8 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
         .setOrigin(0,0).setScrollFactor(0).setTileScale(bgScale, bgScale);
       this.physics.world.setBounds(0, -99999, 9999999, 999999);
       this.player = this.physics.add.sprite(PLAYER_START, PY - 20, 'rStatic');
-      this.player.setScale(PLAYER_SCALE).setCollideWorldBounds(true).setDepth(10);
+      const normScale = (H * 0.30) / this.player.height;
+      this.player.setScale(normScale).setCollideWorldBounds(true).setDepth(10);
       this.cameras.main.setBounds(0, 0, 9999999 + W, H);
       this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
       this.cursors = this.input.keyboard.createCursorKeys();
@@ -173,8 +176,10 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
       callbackRef.current.scene = this;
       // 生成初始怪物
       pendingRef.current.forEach(({ slot, qIdx }) => actionsRef.current.addMonster(slot, qIdx));
-      // 如果一開始就全部完成，生成出口
-      if (pendingRef.current.length === 0) actionsRef.current.addExit();
+      // 只有在資料已載入完成（非 loading）且沒有題目時才生成出口
+      if (pendingRef.current.length === 0 && phaseRef.current !== 'loading') {
+        actionsRef.current.addExit();
+      }
     }
 
     function update(_, delta) {
@@ -217,9 +222,11 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
     }
 
     gameRef.current = new Phaser.Game({
-      type: Phaser.AUTO, width: W, height: H,
+      type: Phaser.CANVAS, width: W, height: H,
       parent: containerRef.current,
-      scale: { mode: Phaser.Scale.NONE, width: W, height: H },
+      transparent: true,
+      audio: { noAudio: true },
+      banner: false,
       physics: { default: 'arcade', arcade: { gravity: { y: 0 }, debug: false } },
       scene: { preload, create, update },
     });

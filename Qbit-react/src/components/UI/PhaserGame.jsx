@@ -2,14 +2,7 @@ import { useEffect, useRef } from 'react';
 import * as Phaser from 'phaser';
 import { getViewportSize } from './viewportSize';
 
-import exFrontStatic from '../../assets/tsaichi/player1/playerMan1FrontStatic.png';
-import exFrontMoving from '../../assets/tsaichi/player1/playerMan1FrontMoving.png';
-import exBackStatic  from '../../assets/tsaichi/player1/playerMan1BackStatic.png';
-import exBackMoving  from '../../assets/tsaichi/player1/playerMan1BackMoving.png';
-import exLeftStatic  from '../../assets/tsaichi/player1/playerMan1LeftStatic.png';
-import exLeftMoving  from '../../assets/tsaichi/player1/playerMan1LeftMoving.png';
-import exRightStatic from '../../assets/tsaichi/player1/playerMan1RightStatic.png';
-import exRightMoving from '../../assets/tsaichi/player1/playerMan1RightMoving.png';
+import { getCharSprites } from './characterSprites.js';
 
 const SPEED        = 220;
 const BASE_SCALE   = 1.4;   // 1440px 設計寬下的角色大小
@@ -47,17 +40,23 @@ function calcBuildingPositions(buildings, W, H) {
   }));
 }
 
-function PhaserGame({ buildings, onNearBuilding, onLeaveBuilding }) {
+function PhaserGame({ buildings, onNearBuilding, onLeaveBuilding, onActivateBuilding, account }) {
   const containerRef = useRef(null);
   const gameRef      = useRef(null);
-  const callbackRef  = useRef({ onNearBuilding, onLeaveBuilding });
+  const callbackRef  = useRef({ onNearBuilding, onLeaveBuilding, onActivateBuilding });
 
   useEffect(() => {
-    callbackRef.current = { onNearBuilding, onLeaveBuilding };
-  }, [onNearBuilding, onLeaveBuilding]);
+    callbackRef.current = { onNearBuilding, onLeaveBuilding, onActivateBuilding };
+  }, [onNearBuilding, onLeaveBuilding, onActivateBuilding]);
 
   useEffect(() => {
-    const buildingsSnap = buildings; // 不隨 re-render 變動
+    const buildingsSnap = buildings;
+    // 每次元件 mount 時重新讀 localStorage，確保角色是最新選擇
+    const _s = getCharSprites(account);
+    const exFrontStatic = _s.frontStatic, exFrontMoving = _s.frontMoving;
+    const exBackStatic  = _s.backStatic,  exBackMoving  = _s.backMoving;
+    const exLeftStatic  = _s.leftStatic,  exLeftMoving  = _s.leftMoving;
+    const exRightStatic = _s.rightStatic, exRightMoving = _s.rightMoving;
 
     const createGame = () => {
       if (!containerRef.current) return;
@@ -93,7 +92,9 @@ function PhaserGame({ buildings, onNearBuilding, onLeaveBuilding }) {
         );
 
         this.player = this.physics.add.sprite(W / 2, H * 0.6, 'exFrontStatic');
-        this.player.setScale(playerScale);
+        // 不管哪個角色 sprite，視覺高度固定為螢幕 22%
+        const normScale = (H * 0.22) / this.player.height;
+        this.player.setScale(normScale);
         this.player.setCollideWorldBounds(true);
 
         this.cursors = this.input.keyboard.createCursorKeys();
@@ -137,8 +138,12 @@ function PhaserGame({ buildings, onNearBuilding, onLeaveBuilding }) {
 
         if (closest !== nearId) {
           nearId = closest;
-          if (closest) callbackRef.current.onNearBuilding(closest);
-          else         callbackRef.current.onLeaveBuilding();
+          if (closest) {
+            callbackRef.current.onNearBuilding(closest);
+            callbackRef.current.onActivateBuilding?.(closest);
+          } else {
+            callbackRef.current.onLeaveBuilding();
+          }
         }
       }
 

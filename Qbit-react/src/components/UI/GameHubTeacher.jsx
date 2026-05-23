@@ -5,13 +5,18 @@ import TeacherVillageModal from './TeacherVillageModal.jsx';
 import './css/GameHub.css';
 
 // 引入與學生端相同的素材
-import background2 from '../../assets/tsaichi/backgrounds/background2.jpg';
+import { getHubBg } from './backgroundSprites.js';
+import { getCharSprites } from './characterSprites.js';
+import { LS_AVATAR_COLOR, DEFAULT_AVATAR_COLOR } from './ShopScene.jsx';
 import logoutImg from '../../assets/tsaichi/logout.png';
 import enterImg from '../../assets/tsaichi/enter.png';
 import notifyImg from '../../assets/tsaichi/notify.png';
 import shopImg from '../../assets/tsaichi/shop.png';
 
-function GameHubTeacher({ account, password, onLogout, onRename, onPasswordChange, onEnterVillage }) {
+function GameHubTeacher({ account, password, onLogout, onRename, onPasswordChange, onEnterVillage, onEnterShop }) {
+  const background2 = getHubBg(account).src;
+  const charPreview = getCharSprites(account).preview;
+  const avatarColor = localStorage.getItem(LS_AVATAR_COLOR) || DEFAULT_AVATAR_COLOR;
   const [showSettings,     setShowSettings]     = useState(false);
   const [showNotice,       setShowNotice]       = useState(false);
   const [showVillageModal, setShowVillageModal] = useState(false);
@@ -22,15 +27,17 @@ function GameHubTeacher({ account, password, onLogout, onRename, onPasswordChang
     { id: 'logout',   img: logoutImg, label: 'LogOut',           action: onLogout,                        left: '-5%', top: '42%', width: '28%' },
     { id: 'training', img: enterImg,  label: 'Training Manager', action: () => setShowVillageModal(true), left: '30%', top: '21%', width: '14%' },
     { id: 'notice',   img: notifyImg, label: 'Notice Board',     action: () => setShowNotice(true),       left: '58%', top: '30%', width: '17%' },
-    { id: 'shop',     img: shopImg,   label: 'Shop',             action: () => alert('商店開啟'),          left: '80%', top: '42%', width: '17%' },
+    { id: 'shop',     img: shopImg,   label: 'Shop',             action: () => onEnterShop?.(),          left: '80%', top: '42%', width: '17%' },
   ];
 
   return (
     <div className="game-hub-layer teacher-mode">
       {/* 頂部狀態欄：顯示教師身分 */}
       <div className="hub-status-bar">
-        <div className="avatar-placeholder" style={{ background: '#7b68ee' }}>
-          {account ? account[0].toUpperCase() : "?"}
+        <div className="avatar-placeholder" style={{ background: avatarColor, overflow: 'hidden', padding: 0 }}>
+          {charPreview
+            ? <img src={charPreview} alt="avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top center', imageRendering: 'pixelated' }} />
+            : account ? account[0].toUpperCase() : "?"}
         </div>
         <div className="player-info">
           <span className="player-name-text">{account || "老師"}</span>

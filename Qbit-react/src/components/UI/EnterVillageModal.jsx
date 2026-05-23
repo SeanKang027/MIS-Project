@@ -9,10 +9,16 @@ function EnterVillageModal({ account, onClose, onEnterSelf, onEnterOther }) {
 
   const fetchVillages = () => {
     if (!account) return;
-    fetch(`http://localhost:5001/api/student-villages?account=${encodeURIComponent(account)}`)
-      .then(r => r.json())
-      .then(data => { if (data.success) setSavedVillages(data.villages); })
-      .catch(() => {});
+    // 同時拉「加入的村莊」和「自建的村莊」，合併後去重
+    Promise.all([
+      fetch(`http://localhost:5001/api/student-villages?account=${encodeURIComponent(account)}`).then(r => r.json()).catch(() => ({ villages: [] })),
+      fetch(`http://localhost:5001/api/villages?account=${encodeURIComponent(account)}`).then(r => r.json()).catch(() => ({ villages: [] })),
+    ]).then(([joined, owned]) => {
+      const all = [...(joined.villages ?? []), ...(owned.villages ?? [])];
+      // 去重（village_id 相同只保留一筆）
+      const unique = all.filter((v, i, arr) => arr.findIndex(x => x.village_id === v.village_id) === i);
+      setSavedVillages(unique);
+    });
   };
 
   useEffect(() => { fetchVillages(); }, [account]);

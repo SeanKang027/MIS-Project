@@ -74,6 +74,8 @@ function VillageScene({ account, village, onBack, onEnterBuilding }) {
         buildings={buildings}
         onNearBuilding={handleNear}
         onLeaveBuilding={handleLeave}
+        onActivateBuilding={handleClick}
+        account={account}
       />
 
       <div className="village-account-badge">

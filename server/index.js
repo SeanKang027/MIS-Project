@@ -30,8 +30,10 @@ db.query(`
     set_id         INT,
     pipe_key       VARCHAR(30),
     world_x        INT,
-    creator_account VARCHAR(50)
+    creator_account VARCHAR(50),
+    village_id     INT
   );
+  ALTER TABLE public.dungeon ADD COLUMN IF NOT EXISTS village_id INT;
 
   CREATE TABLE IF NOT EXISTS public.dungeon_progress (
     student_account VARCHAR(50)  NOT NULL,
@@ -313,13 +315,13 @@ app.get('/api/student-villages', async (req, res) => {
 // ── 地下城管理 ────────────────────────────────────────────────
 app.post('/api/dungeon', async (req, res) => {
   try {
-    const { id, name, type, questionCount, setId, pipeKey, worldX } = req.body;
+    const { id, name, type, questionCount, setId, pipeKey, worldX, creator_account, village_id } = req.body;
     if (!id) return res.status(400).json({ success: false, message: '資料不完整' });
 
     await db.query(
-      `INSERT INTO public.dungeon (id, name, type, question_count, set_id, pipe_key, world_x)
-       VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (id) DO NOTHING`,
-      [id, name, type, questionCount, setId, pipeKey, worldX]
+      `INSERT INTO public.dungeon (id, name, type, question_count, set_id, pipe_key, world_x, creator_account, village_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (id) DO NOTHING`,
+      [id, name, type, questionCount, setId, pipeKey, worldX, creator_account || null, village_id || null]
     );
     res.json({ success: true });
   } catch (err) {
@@ -328,17 +330,38 @@ app.post('/api/dungeon', async (req, res) => {
   }
 });
 
-app.get('/api/dungeons', async (_, res) => {
+app.get('/api/dungeons', async (req, res) => {
   try {
-    const result = await db.query('SELECT * FROM public.dungeon ORDER BY world_x ASC');
+    const { creator_account, village_id } = req.query;
+    let result;
+    if (creator_account) {
+      // HomeVillageScene：學生自建的地下城
+      result = await db.query(
+        'SELECT * FROM public.dungeon WHERE creator_account = $1 ORDER BY world_x ASC',
+        [creator_account]
+      );
+    } else if (village_id !== undefined) {
+      // InfiniteVillageScene：有帶 village_id 參數
+      if (!village_id) {
+        // village_id 為空 → 無對應村莊，回傳空陣列
+        return res.json({ success: true, dungeons: [] });
+      }
+      result = await db.query(
+        'SELECT * FROM public.dungeon WHERE village_id = $1 AND creator_account IS NULL ORDER BY world_x ASC',
+        [village_id]
+      );
+    } else {
+      result = await db.query('SELECT * FROM public.dungeon ORDER BY world_x ASC');
+    }
     const dungeons = result.rows.map(r => ({
-      id:            Number(r.id),
-      name:          r.name,
-      type:          r.type,
-      questionCount: r.question_count,
-      setId:         r.set_id,
-      pipeKey:       r.pipe_key,
-      worldX:        r.world_x,
+      id:              Number(r.id),
+      name:            r.name,
+      type:            r.type,
+      questionCount:   r.question_count,
+      setId:           r.set_id,
+      pipeKey:         r.pipe_key,
+      worldX:          r.world_x,
+      creator_account: r.creator_account,
     }));
     res.json({ success: true, dungeons });
   } catch (err) {

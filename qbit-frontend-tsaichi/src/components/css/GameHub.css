@@ -160,3 +160,29 @@
   opacity: 1;
   transform: rotate(45deg);
 }
+
+/* ── 金幣徽章 ────────────────────────────────────────── */
+.coin-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 224, 102, 0.25);
+  border: 1.5px solid rgba(255, 200, 0, 0.6);
+  border-radius: 10px;
+  padding: 6px 14px;
+}
+
+.coin-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.coin-amount {
+  font-family: 'Cubic 11', 'Courier New', monospace;
+  font-size: 18px;
+  font-weight: bold;
+  color: #7a5800;
+  letter-spacing: 1px;
+  min-width: 36px;
+  text-align: right;
+}

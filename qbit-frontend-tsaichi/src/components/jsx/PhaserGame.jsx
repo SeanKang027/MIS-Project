@@ -40,19 +40,19 @@ function calcBuildingPositions(buildings, W, H) {
   }));
 }
 
-function PhaserGame({ buildings, onNearBuilding, onLeaveBuilding }) {
+function PhaserGame({ buildings, onNearBuilding, onLeaveBuilding, onActivateBuilding, account }) {
   const containerRef = useRef(null);
   const gameRef      = useRef(null);
-  const callbackRef  = useRef({ onNearBuilding, onLeaveBuilding });
+  const callbackRef  = useRef({ onNearBuilding, onLeaveBuilding, onActivateBuilding });
 
   useEffect(() => {
-    callbackRef.current = { onNearBuilding, onLeaveBuilding };
-  }, [onNearBuilding, onLeaveBuilding]);
+    callbackRef.current = { onNearBuilding, onLeaveBuilding, onActivateBuilding };
+  }, [onNearBuilding, onLeaveBuilding, onActivateBuilding]);
 
   useEffect(() => {
     const buildingsSnap = buildings;
     // 每次元件 mount 時重新讀 localStorage，確保角色是最新選擇
-    const _s = getCharSprites();
+    const _s = getCharSprites(account);
     const exFrontStatic = _s.frontStatic, exFrontMoving = _s.frontMoving;
     const exBackStatic  = _s.backStatic,  exBackMoving  = _s.backMoving;
     const exLeftStatic  = _s.leftStatic,  exLeftMoving  = _s.leftMoving;
@@ -138,8 +138,12 @@ function PhaserGame({ buildings, onNearBuilding, onLeaveBuilding }) {
 
         if (closest !== nearId) {
           nearId = closest;
-          if (closest) callbackRef.current.onNearBuilding(closest);
-          else         callbackRef.current.onLeaveBuilding();
+          if (closest) {
+            callbackRef.current.onNearBuilding(closest);
+            callbackRef.current.onActivateBuilding?.(closest);
+          } else {
+            callbackRef.current.onLeaveBuilding();
+          }
         }
       }
 

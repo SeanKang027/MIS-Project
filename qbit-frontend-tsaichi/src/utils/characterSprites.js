@@ -158,8 +158,11 @@ export const CHARACTER_SETS = {
   },
 };
 
-export const LS_CHAR = 'qbit_equip_char';
+export const LS_CHAR = 'qbit_equip_char'; // legacy fallback key
 export const DEFAULT_CHAR = 'player1';
 
-export const getCharSprites = () =>
-  CHARACTER_SETS[localStorage.getItem(LS_CHAR) || DEFAULT_CHAR] || CHARACTER_SETS.player1;
+// key 加入帳號，避免不同帳號共用同一設定
+export const lsCharKey = (account) => `qbit_equip_char_${account || ''}`;
+
+export const getCharSprites = (account) =>
+  CHARACTER_SETS[localStorage.getItem(lsCharKey(account)) || localStorage.getItem(LS_CHAR) || DEFAULT_CHAR] || CHARACTER_SETS.player1;

@@ -17,7 +17,7 @@ function JoinPage({ onJoin, onBack }) {
 
     socket.emit('join-room', { code: trimmedCode, nickname: trimmedNick }, (res) => {
       if (res.error) { alert(res.error); return; }
-      onJoin(trimmedCode);
+      onJoin(trimmedCode, trimmedNick);
     });
   };
 

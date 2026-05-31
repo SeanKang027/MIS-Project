@@ -10,10 +10,34 @@ import './GameOverPage.css';
 
 const BAR_IMGS = [No1Img, No2Img, No3Img];
 
-function GameOverPage({ win, leaderboard = [], monsterHp, maxHp, code, onBack }) {
+function GameOverPage({ win, leaderboard = [], monsterHp, maxHp, code, onBack, earnedCoins = 0, myNickname = '' }) {
+  const myRank = myNickname ? leaderboard.findIndex(p => p.nickname === myNickname) : -1;
+  const rankLabel = myRank === 0 ? '👑 第1名' : myRank === 1 ? '🥈 第2名' : myRank === 2 ? '🥉 第3名' : myRank >= 3 ? `第${myRank + 1}名` : '';
+
   return (
     <div className="go-page">
       <img src={win ? ExitVictory : ExitDefeat} alt="bg" className="go-bg" />
+
+      {/* 本場金幣結算 */}
+      {earnedCoins > 0 && (
+        <div style={{
+          position: 'absolute', top: 16, right: 20, zIndex: 300,
+          background: 'rgba(255,224,60,0.92)', border: '2.5px solid #c89000',
+          borderRadius: 14, padding: '10px 22px',
+          display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
+          boxShadow: '0 4px 18px rgba(0,0,0,0.3)',
+        }}>
+          {rankLabel && (
+            <span style={{ fontFamily: "'Cubic 11', monospace", fontSize: 13, color: '#7a4f00', fontWeight: 'bold' }}>
+              {rankLabel}
+            </span>
+          )}
+          <span style={{ fontFamily: "'Cubic 11', monospace", fontSize: 22, fontWeight: 'bold', color: '#7a4f00' }}>
+            +{earnedCoins} 🪙
+          </span>
+          <span style={{ fontFamily: 'monospace', fontSize: 11, color: '#9a6000' }}>本場獲得</span>
+        </div>
+      )}
 
       {onBack && (
         <button

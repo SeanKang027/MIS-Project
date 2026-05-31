@@ -20,7 +20,7 @@ const RED_PIPES = [
   { key: 'redPipe2', img: redPipe2Img },
 ];
 
-function CreateDungeon({ onBack, onCreateDungeon, dungeons = [] }) {
+function CreateDungeon({ onBack, onCreateDungeon, villageId }) {
   const [dungeonName, setDungeonName]     = useState('');
   const [type, setType]                   = useState('BOSS');
   const [questionCount, setQuestionCount] = useState(10);
@@ -49,8 +49,9 @@ function CreateDungeon({ onBack, onCreateDungeon, dungeons = [] }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || '出題失敗');
 
-      // 從 DB 抓最大 worldX，確保不重疊（不依賴 session 內的 dungeons.length）
-      const dbRes = await fetch('http://localhost:5001/api/dungeons');
+      // 從 DB 抓同村莊最大 worldX，確保不重疊
+      const villageParam = villageId ? `?village_id=${villageId}` : '';
+      const dbRes  = await fetch(`http://localhost:5001/api/dungeons${villageParam}`);
       const dbData = await dbRes.json();
       const existing = dbData.dungeons ?? [];
       const maxX = existing.length > 0
@@ -71,6 +72,7 @@ function CreateDungeon({ onBack, onCreateDungeon, dungeons = [] }) {
         pipeImg:       pipe.img,
         pipeKey:       pipe.key,
         worldX:        nextX,
+        village_id:    villageId || null,
       };
 
       // 存到後端
@@ -88,7 +90,7 @@ function CreateDungeon({ onBack, onCreateDungeon, dungeons = [] }) {
     }
   };
 
-  const options = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+  const options = [10, 20, 30];
 
   return (
     <div className="container">

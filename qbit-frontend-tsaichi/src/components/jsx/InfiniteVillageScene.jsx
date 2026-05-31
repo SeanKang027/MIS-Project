@@ -15,8 +15,6 @@ import { getCharSprites } from '../../utils/characterSprites.js';
 // ── 調整區 ──────────────────────────────────────────────
 const PLAYER_SPEED   = 300;
 const CAM_SPEED      = 500;   // 教師模式 camera 捲動速度
-const PLAYER_SCALE   = 1.4;
-const BG_HEIGHT      = 2561;
 const DOOR_X         = 180;
 const PLAYER_START_X = 400;
 const GROUND_RATIO   = 0.55;
@@ -28,40 +26,73 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
   const gameRef      = useRef(null);
   const callbackRef  = useRef({ onBack, onNearPipe: null, onEnterDungeon });
   const dungeonsRef  = useRef(dungeons);
+  const bgDivRef     = useRef(null);          // CSS background div — updated from Phaser update loop
+  const bgSrc        = getVillageBg(account).src;    // read once at mount
 
-  const [nearDungeon, setNearDungeon] = useState(null);
+  const [nearDungeon,     setNearDungeon]     = useState(null);
+  const [menuDungeons,    setMenuDungeons]    = useState([]);
+  const [showMenu,        setShowMenu]        = useState(false);
+  const [reviewDungeon,   setReviewDungeon]   = useState(null);
+  const [reviewQuestions, setReviewQuestions] = useState([]);
+  const [reviewLoading,   setReviewLoading]   = useState(false);
 
   useEffect(() => {
-    callbackRef.current = { onBack, onNearPipe: setNearDungeon, onEnterDungeon };
+    callbackRef.current.onBack           = onBack;
+    callbackRef.current.onNearPipe       = setNearDungeon;
+    callbackRef.current.onEnterDungeon   = onEnterDungeon;
+    callbackRef.current.onTeacherPipeClick = (dungeon) => {
+      setReviewDungeon(dungeon);
+      setReviewLoading(true);
+      setReviewQuestions([]);
+      fetch(`http://localhost:5001/api/quiz/sets/${dungeon.setId}`)
+        .then(r => r.json())
+        .then(data => { setReviewQuestions(data.questions ?? []); setReviewLoading(false); })
+        .catch(() => setReviewLoading(false));
+    };
+    callbackRef.current.teleport = (worldX) => {
+      const scene = callbackRef.current.scene;
+      const W     = callbackRef.current.W || getViewportSize().W;
+      if (!scene) return;
+      if (!isTeacher && callbackRef.current.player) {
+        callbackRef.current.player.setX(Math.max(DOOR_X + 100, worldX - 300));
+      }
+      scene.cameras.main.scrollX = Math.max(0, worldX - W / 2);
+    };
   }, [onBack, onEnterDungeon]);
 
   useEffect(() => { dungeonsRef.current = dungeons; }, [dungeons]);
 
   // 進場時從後端拉最新地下城列表，並強制最小間距防止重疊
   useEffect(() => {
-    fetch('http://localhost:5001/api/dungeons')
+    const villageParam = village?.village_id ? `?village_id=${village.village_id}` : '';
+    fetch(`http://localhost:5001/api/dungeons${villageParam}`)
       .then(r => r.json())
       .then(data => {
-        if (!data.success || data.dungeons.length === 0) return;
+        if (!data.success) return;
 
-        // 按 worldX 排序後，確保相鄰水管至少 900px 間距
-        const MIN_GAP = 500;
+        if (!data.dungeons || data.dungeons.length === 0) {
+          dungeonsRef.current = [];
+          setMenuDungeons([]);
+          return;
+        }
+
+        const MIN_GAP = 700;
         const sorted = [...data.dungeons].sort((a, b) => a.worldX - b.worldX);
-        let prevX = 800;
-        const spaced = sorted.map((d, i) => {
-          const x = i === 0 ? Math.max(d.worldX, 800) : Math.max(d.worldX, prevX + MIN_GAP);
-          prevX = x;
+        let nextX = 800;
+        const spaced = sorted.map((d) => {
+          const x = nextX;
+          nextX += MIN_GAP;
           return { ...d, worldX: x };
         });
 
         dungeonsRef.current = spaced;
+        setMenuDungeons(spaced);
       })
       .catch(() => {});
   }, []);
 
   useEffect(() => {
-    const bgImg = getVillageBg().src;
-    const _cs = getCharSprites(); // 每次 mount 重新讀 localStorage
+    const _cs = getCharSprites(account); // 每次 mount 重新讀 localStorage
     const frontStatic = _cs.frontStatic, frontMoving = _cs.frontMoving;
     const backStatic  = _cs.backStatic,  backMoving  = _cs.backMoving;
     const leftStatic  = _cs.leftStatic,  leftMoving  = _cs.leftMoving;
@@ -77,7 +108,6 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
     let stepToggle = false;
 
     function preload() {
-      this.load.image('bg',          bgImg);
       this.load.image('start',       startImg);
       this.load.image('greenPipe1',  pipe1Img);
       this.load.image('greenPipe2',  pipe2Img);
@@ -108,22 +138,13 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
       if (isTeacher) {
         sprite.setInteractive({ useHandCursor: true });
         sprite.on('pointerdown', () => {
-          callbackRef.current.onEnterDungeon?.(d);
+          callbackRef.current.onTeacherPipeClick?.(d);
         });
       }
       return sprite;
     }
 
     function create() {
-      // 動態讀取圖片高度，不用硬寫 BG_HEIGHT
-      const bgTexH = this.textures.get('bg').source[0].height || BG_HEIGHT;
-      const bgScale = H / bgTexH;
-      this.bgScale = bgScale; // 存起來給 update 用
-      this.bgTile = this.add.tileSprite(0, 0, W, H, 'bg')
-        .setOrigin(0, 0)
-        .setScrollFactor(0)
-        .setTileScale(bgScale, bgScale);
-
       const start = this.add.image(DOOR_X, GROUND_Y + 130 * SR, 'start');
       start.setOrigin(0.5, 1);
       start.setScale((260 / 880) * SR);
@@ -143,6 +164,10 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
       this.cursors = this.input.keyboard.createCursorKeys();
       this.input.keyboard.addCapture([37, 38, 39, 40]);
 
+      callbackRef.current.scene  = this;
+      callbackRef.current.W      = W;
+      if (!isTeacher) callbackRef.current.player = this.player;
+
       this.pipeSprites = new Map();
       dungeonsRef.current.forEach((d) => {
         this.pipeSprites.set(d.id, addPipeSprite.call(this, d));
@@ -151,7 +176,6 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
 
     function update(_, delta) {
       const { cursors } = this;
-      const bgScale = this.bgScale || H / BG_HEIGHT;
 
       if (isTeacher) {
         // 教師：鍵盤左右捲動 camera
@@ -193,7 +217,8 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
         callbackRef.current.onNearPipe?.(closest);
       }
 
-      this.bgTile.tilePositionX = this.cameras.main.scrollX / bgScale;
+      // scroll CSS background in sync with Phaser camera (background is not a Phaser texture)
+      if (bgDivRef.current) bgDivRef.current.style.backgroundPositionX = `-${this.cameras.main.scrollX}px`;
 
       // 動態新增後來建立的地下城 pipe
       dungeonsRef.current.forEach((d) => {
@@ -204,13 +229,16 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
     }
 
     gameRef.current = new Phaser.Game({
-      type:   Phaser.AUTO,
+      type:        Phaser.CANVAS,
+      transparent: true,    // Phaser canvas is transparent — CSS background div shows through
       width:  W,
       height: H,
       parent: containerRef.current,
       scale:  { mode: Phaser.Scale.NONE, width: W, height: H },
       physics: { default: 'arcade', arcade: { gravity: { y: 0 }, debug: false } },
       scene: { preload, create, update },
+      audio: { noAudio: true },
+      banner: false,
     });
 
     return () => {
@@ -218,24 +246,73 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
     };
   }, []);
 
+  const topBtnStyle = {
+    background: 'rgba(255,255,255,0.55)', backdropFilter: 'blur(10px)',
+    border: '2px solid rgba(255,255,255,0.85)', borderRadius: 10,
+    padding: '10px 20px', fontFamily: "'Cubic 11', monospace",
+    fontSize: 14, fontWeight: 'bold', color: '#1a1a2e',
+    cursor: 'pointer', boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
+  };
+
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
-      <div ref={containerRef} className="phaser-fill" style={{ width: '100%', height: '100%' }} />
-
-      {/* 左上角 EXIT */}
-      <button
-        onClick={onBack}
+      {/* Village background via CSS — 5824px image bypasses Phaser texture loader */}
+      <div
+        ref={bgDivRef}
         style={{
-          position: 'absolute', top: 20, left: 20, zIndex: 200,
-          background: 'rgba(255,255,255,0.55)', backdropFilter: 'blur(10px)',
-          border: '2px solid rgba(255,255,255,0.85)', borderRadius: 10,
-          padding: '10px 20px', fontFamily: "'Cubic 11', monospace",
-          fontSize: 14, fontWeight: 'bold', color: '#1a1a2e',
-          cursor: 'pointer', boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
+          position: 'absolute', inset: 0, zIndex: 0,
+          backgroundImage: `url("${bgSrc}")`,
+          backgroundSize: 'auto 100%',
+          backgroundRepeat: 'repeat-x',
+          backgroundPositionX: '0px',
+          backgroundPositionY: '0px',
+          pointerEvents: 'none',
         }}
-      >
-        ← EXIT
-      </button>
+      />
+      <div ref={containerRef} className="phaser-fill" style={{ width: '100%', height: '100%', position: 'relative', zIndex: 1 }} />
+
+      {/* 左上角：EXIT + 地下城選單 */}
+      <div style={{ position: 'absolute', top: 20, left: 20, zIndex: 200, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+        <button onClick={onBack} style={topBtnStyle}>← EXIT</button>
+
+        <div style={{ position: 'relative' }}>
+          <button
+            onClick={() => setShowMenu(v => !v)}
+            style={{ ...topBtnStyle, background: showMenu ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.55)' }}
+          >
+            ☰ 地下城
+          </button>
+          {showMenu && (
+            <div style={{
+              position: 'absolute', top: 'calc(100% + 8px)', left: 0,
+              background: 'rgba(15,15,25,0.96)', border: '2px solid rgba(255,255,255,0.25)',
+              borderRadius: 10, overflow: 'hidden', minWidth: 220,
+              boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
+            }}>
+              {menuDungeons.length === 0
+                ? <div style={{ padding: '12px 16px', color: '#888', fontFamily: "'Cubic 11', monospace", fontSize: 12 }}>此村莊尚無地下城</div>
+                : menuDungeons.map(d => (
+                  <button
+                    key={d.id}
+                    onClick={() => { callbackRef.current.teleport?.(d.worldX); setShowMenu(false); }}
+                    style={{
+                      display: 'block', width: '100%', padding: '11px 16px',
+                      background: 'transparent', border: 'none',
+                      borderBottom: '1px solid rgba(255,255,255,0.08)',
+                      color: '#fff', textAlign: 'left', cursor: 'pointer',
+                      fontFamily: "'Cubic 11', monospace", fontSize: 13,
+                    }}
+                    onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; }}
+                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                  >
+                    {d.type === 'BOSS' ? '🔴' : '🟢'} {d.name}
+                  </button>
+                ))
+              }
+            </div>
+          )}
+        </div>
+      </div>
 
       {/* 學生：近身地下城彈出框 */}
       {!isTeacher && nearDungeon && (
@@ -277,6 +354,76 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
       }}>
         {village?.village_name || `${account || '冒險者'} 的村莊`}
       </div>
+
+      {/* 教師：題目與答案 Review Modal */}
+      {reviewDungeon && (
+        <div style={{
+          position: 'absolute', inset: 0, zIndex: 300,
+          background: 'rgba(0,0,0,0.88)',
+          display: 'flex', flexDirection: 'column', alignItems: 'center',
+        }}>
+          {/* Header */}
+          <div style={{
+            width: '100%', maxWidth: 820, padding: '20px 24px 0',
+            display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0,
+          }}>
+            <h2 style={{ color: '#fff', fontFamily: "'Cubic 11', monospace", fontSize: 18, margin: 0 }}>
+              📋 {reviewDungeon.name}
+            </h2>
+            <button
+              onClick={() => { setReviewDungeon(null); setReviewQuestions([]); }}
+              style={{
+                background: 'rgba(255,255,255,0.1)', border: '2px solid rgba(255,255,255,0.35)',
+                color: '#fff', borderRadius: 8, padding: '8px 20px',
+                cursor: 'pointer', fontFamily: "'Cubic 11', monospace", fontSize: 13,
+              }}
+            >✕ 關閉</button>
+          </div>
+
+          {/* Question list */}
+          <div style={{
+            width: '100%', maxWidth: 820, flex: 1, overflowY: 'auto',
+            padding: '16px 24px 32px',
+          }}>
+            {reviewLoading && (
+              <p style={{ color: '#aaa', fontFamily: 'monospace', textAlign: 'center', marginTop: 40 }}>載入中...</p>
+            )}
+            {reviewQuestions.map((q, qi) => (
+              <div key={qi} style={{
+                marginBottom: 20, background: 'rgba(255,255,255,0.05)',
+                border: '1px solid rgba(255,255,255,0.12)', borderRadius: 10, padding: '16px 20px',
+              }}>
+                <p style={{ color: '#fff', fontFamily: 'monospace', fontWeight: 'bold', margin: '0 0 12px', fontSize: 14 }}>
+                  Q{qi + 1}. {q.question}
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {q.options?.map((opt, oi) => {
+                    const correct = oi === q.answer_index;
+                    return (
+                      <div key={oi} style={{
+                        padding: '8px 14px', borderRadius: 6,
+                        background: correct ? 'rgba(39,174,96,0.25)' : 'rgba(255,255,255,0.04)',
+                        border: `2px solid ${correct ? '#27ae60' : 'rgba(255,255,255,0.1)'}`,
+                        color: correct ? '#2ecc71' : '#bbb',
+                        fontFamily: 'monospace', fontSize: 13,
+                        display: 'flex', alignItems: 'center', gap: 8,
+                      }}>
+                        {correct && <span style={{ fontWeight: 'bold' }}>✓</span>}
+                        <span>{['A','B','C','D'][oi]}. {opt}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+                {q.explanation && (
+                  <p style={{ color: '#a8d8ff', fontFamily: 'monospace', fontSize: 12, margin: '10px 0 0' }}>
+                    💡 {q.explanation}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

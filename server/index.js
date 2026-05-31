@@ -65,6 +65,16 @@ db.query(`
     created_at     TIMESTAMPTZ  DEFAULT NOW(),
     UNIQUE (student_account, set_id, question_idx)
   );
+
+  ALTER TABLE public.users ADD COLUMN IF NOT EXISTS coins INT DEFAULT 0;
+
+  CREATE TABLE IF NOT EXISTS public.user_items (
+    user_account VARCHAR(50)  NOT NULL,
+    item_id      VARCHAR(64)  NOT NULL,
+    item_type    VARCHAR(20)  NOT NULL,
+    bought_at    TIMESTAMPTZ  DEFAULT NOW(),
+    PRIMARY KEY  (user_account, item_id, item_type)
+  );
 `)
   .then(() => console.log('✅ DB 連線成功，資料表已就緒'))
   .catch(err => console.error('❌ DB 初始化失敗:', err.message));
@@ -800,6 +810,87 @@ app.get('/api/analysis/village/:villageId/set/:setId/question/:questionIdx', asy
     });
   } catch (err) {
     console.error('[analysis question]', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ── 金幣系統 ─────────────────────────────────────────────────
+
+// 查詢餘額 + 已擁有物品
+app.get('/api/coins', async (req, res) => {
+  try {
+    const { account } = req.query;
+    if (!account) return res.status(400).json({ success: false, message: '缺少 account' });
+
+    const [userRes, itemsRes] = await Promise.all([
+      db.query('SELECT coins FROM public.users WHERE user_name = $1', [account]),
+      db.query('SELECT item_id, item_type FROM public.user_items WHERE user_account = $1', [account]),
+    ]);
+
+    const coins = userRes.rows[0]?.coins ?? 0;
+    // 前端以 "type:id" 格式識別物品，避免 hub/village 名稱衝突
+    const ownedItems = itemsRes.rows.map(r => `${r.item_type}:${r.item_id}`);
+    res.json({ success: true, coins, ownedItems });
+  } catch (err) {
+    console.error('[GET /api/coins]', err.message);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// 發放金幣（答對、通關、Kahoot 結算）
+app.post('/api/coins/earn', async (req, res) => {
+  try {
+    const { account, amount } = req.body;
+    if (!account || !amount || amount <= 0) {
+      return res.status(400).json({ success: false, message: '參數錯誤' });
+    }
+    await db.query(
+      'UPDATE public.users SET coins = coins + $1 WHERE user_name = $2',
+      [Math.round(amount), account]
+    );
+    const { rows } = await db.query('SELECT coins FROM public.users WHERE user_name = $1', [account]);
+    res.json({ success: true, coins: rows[0]?.coins ?? 0 });
+  } catch (err) {
+    console.error('[POST /api/coins/earn]', err.message);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// 購買商城物品（扣幣 + 記錄擁有）
+app.post('/api/shop/buy', async (req, res) => {
+  try {
+    const { account, itemId, itemType, cost } = req.body;
+    if (!account || !itemId || !itemType || cost == null) {
+      return res.status(400).json({ success: false, message: '參數不完整' });
+    }
+
+    const userRes = await db.query('SELECT coins FROM public.users WHERE user_name = $1', [account]);
+    if (!userRes.rows.length) return res.status(404).json({ success: false, message: '帳號不存在' });
+
+    const coins = userRes.rows[0].coins;
+    if (coins < cost) return res.status(400).json({ success: false, message: '金幣不足' });
+
+    await db.query('BEGIN');
+    try {
+      await db.query(
+        'UPDATE public.users SET coins = coins - $1 WHERE user_name = $2',
+        [cost, account]
+      );
+      await db.query(
+        `INSERT INTO public.user_items (user_account, item_id, item_type)
+         VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`,
+        [account, itemId, itemType]
+      );
+      await db.query('COMMIT');
+    } catch (innerErr) {
+      await db.query('ROLLBACK');
+      throw innerErr;
+    }
+
+    const newRes = await db.query('SELECT coins FROM public.users WHERE user_name = $1', [account]);
+    res.json({ success: true, coins: newRes.rows[0].coins });
+  } catch (err) {
+    console.error('[POST /api/shop/buy]', err.message);
     res.status(500).json({ success: false, message: err.message });
   }
 });

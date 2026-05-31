@@ -14,8 +14,8 @@ import notifyImg from '../../assets/notify.png';
 import shopImg from '../../assets/shop.png';
 
 function GameHubTeacher({ account, password, onLogout, onRename, onPasswordChange, onEnterVillage, onEnterShop }) {
-  const background2 = getHubBg().src;
-  const charPreview = getCharSprites().preview;
+  const background2 = getHubBg(account).src;
+  const charPreview = getCharSprites(account).preview;
   const avatarColor = localStorage.getItem(LS_AVATAR_COLOR) || DEFAULT_AVATAR_COLOR;
   const [showSettings,     setShowSettings]     = useState(false);
   const [showNotice,       setShowNotice]       = useState(false);

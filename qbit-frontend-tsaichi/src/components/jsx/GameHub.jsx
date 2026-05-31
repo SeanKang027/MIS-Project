@@ -12,9 +12,9 @@ import enterImg from '../../assets/enter.png';
 import notifyImg from '../../assets/notify.png';
 import shopImg from '../../assets/shop.png';
 
-function GameHub({ account, password, onLogout, onRename, onPasswordChange, onEnterVillage, onEnterShop }) {
-  const background2   = getHubBg().src;
-  const charPreview   = getCharSprites().preview;
+function GameHub({ account, password, coins = 0, onLogout, onRename, onPasswordChange, onEnterVillage, onEnterShop, onEnterSelf }) {
+  const background2   = getHubBg(account).src;
+  const charPreview   = getCharSprites(account).preview;
   const avatarColor   = localStorage.getItem(LS_AVATAR_COLOR) || DEFAULT_AVATAR_COLOR;
   const [showSettings, setShowSettings] = useState(false);
   const [showNotice, setShowNotice] = useState(false);
@@ -39,6 +39,12 @@ function GameHub({ account, password, onLogout, onRename, onPasswordChange, onEn
         <div className="player-info">
           <span className="player-name-text">{account || "冒險者"}</span>
           <span className="player-role-tag">STUDENT</span>
+        </div>
+        <div className="status-divider"></div>
+        {/* 金幣餘額 */}
+        <div className="coin-badge">
+          <span className="coin-icon">🪙</span>
+          <span className="coin-amount">{coins.toLocaleString()}</span>
         </div>
         <div className="status-divider"></div>
         <button className="settings-icon-btn" onClick={() => setShowSettings(true)}>⚙️</button>
@@ -79,7 +85,7 @@ function GameHub({ account, password, onLogout, onRename, onPasswordChange, onEn
         <EnterVillageModal
           account={account}
           onClose={() => setShowEnterModal(false)}
-          onEnterSelf={() => {}}
+          onEnterSelf={() => { setShowEnterModal(false); onEnterSelf?.(); }}
           onEnterOther={(village) => { setShowEnterModal(false); onEnterVillage(village); }}
         />
       )}

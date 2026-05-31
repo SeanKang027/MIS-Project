@@ -48,7 +48,9 @@ const MONSTER_SCALE = 0.50;
 const BATTLE_COOLDOWN = 1000; // 答完後不立即觸發（ms）
 // ─────────────────────────────────────────────────────────
 
-export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
+const API = 'http://localhost:5001';
+
+export default function DungeonScene({ dungeon, account, onBack, onComplete, onCoinsChange }) {
   const containerRef  = useRef(null);
   const gameRef       = useRef(null);
   const callbackRef   = useRef({});
@@ -67,9 +69,33 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
   const [monsterHp,  setMonsterHp]  = useState(100);
   const [starred,    setStarred]    = useState(new Set()); // 星號記錄的 qIdx 集合
   const [canContinue, setCanContinue] = useState(false);  // 是否顯示繼續按鈕
+  const [coinNotifs,  setCoinNotifs]  = useState([]);     // 飄字 [{id, amount}]
+
+  // playerImg 必須在 component 層級定義，JSX render 才能存取
+  const playerImg = getCharSprites(account).frontStatic;
 
   const syncPhase   = (p) => { phaseRef.current = p;   setPhase(p);   };
   const syncPending = (p) => { pendingRef.current = p; setPending(p); };
+
+  // ── 金幣飄字工具 ──────────────────────────────────────
+  const showCoinNotif = (amount) => {
+    const id = Date.now() + Math.random();
+    setCoinNotifs(prev => [...prev, { id, amount }]);
+    setTimeout(() => setCoinNotifs(prev => prev.filter(n => n.id !== id)), 2200);
+  };
+
+  const earnCoins = (amount) => {
+    if (!account || amount <= 0) return;
+    fetch(`${API}/api/coins/earn`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ account, amount }),
+    })
+      .then(r => r.json())
+      .then(data => { if (data.success) onCoinsChange?.(data.coins); })
+      .catch(() => {});
+    showCoinNotif(amount);
+  };
 
   // ── 拉題目 + 還原進度 ─────────────────────────────────
   useEffect(() => {
@@ -97,8 +123,8 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
 
   // ── Phaser ─────────────────────────────────────────────
   useEffect(() => {
-    const _ds = getCharSprites(); // 每次 mount 重新讀
-    const playerImg   = _ds.frontStatic;
+    const _ds = getCharSprites(account); // 每次 mount 重新讀
+    // playerImg 已在 component 層級定義（JSX 使用）
     const rightStatic = _ds.rightStatic, rightMoving = _ds.rightMoving;
     const leftStatic  = _ds.leftStatic,  leftMoving  = _ds.leftMoving;
     const { W, H } = getViewportSize();
@@ -151,8 +177,8 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
     };
 
     function preload() {
-      this.load.image('bg',      bgImg);
-      this.load.image('exitImg', exitImg);
+      this.load.image('dungeon_bg', bgImg);
+      this.load.image('exitImg',   exitImg);
       this.load.image('rStatic', rightStatic);
       this.load.image('rMoving', rightMoving);
       this.load.image('lStatic', leftStatic);
@@ -162,7 +188,7 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
 
     function create() {
       const bgScale = H / BG_HEIGHT;
-      this.bgTile = this.add.tileSprite(0, 0, W, H, 'bg')
+      this.bgTile = this.add.tileSprite(0, 0, W, H, 'dungeon_bg')
         .setOrigin(0,0).setScrollFactor(0).setTileScale(bgScale, bgScale);
       this.physics.world.setBounds(0, -99999, 9999999, 999999);
       this.player = this.physics.add.sprite(PLAYER_START, PY - 20, 'rStatic');
@@ -175,8 +201,8 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
       callbackRef.current.scene = this;
       // 生成初始怪物
       pendingRef.current.forEach(({ slot, qIdx }) => actionsRef.current.addMonster(slot, qIdx));
-      // 如果一開始就全部完成，生成出口
-      if (pendingRef.current.length === 0) actionsRef.current.addExit();
+      // 如果一開始就全部完成（且資料已載入），生成出口；避免 loading 中搶先生成
+      if (pendingRef.current.length === 0 && phaseRef.current !== 'loading') actionsRef.current.addExit();
     }
 
     function update(_, delta) {
@@ -246,6 +272,7 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
     callbackRef.current.onExit = () => {
       if (phaseRef.current === 'complete') return;
       syncPhase('complete');
+      earnCoins(20); // +20 🪙 通關獎勵
       onComplete?.(dungeon);
     };
   }, [dungeon, onComplete]);
@@ -272,8 +299,9 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
       setShowDamage(true);
       setMonsterHp(0);
       setTimeout(() => setShowDamage(false), 1800);
+      earnCoins(5); // +5 🪙 每題答對
       if (account) {
-        fetch('http://localhost:5001/api/dungeon-progress', {
+        fetch(`${API}/api/dungeon-progress`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ studentAccount: account, dungeonId: dungeon.id, questionIdx: battle.qIdx }),
@@ -281,7 +309,7 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
       }
     } else if (account && q) {
       // 記錄錯題
-      fetch('http://localhost:5001/api/wrong-answer', {
+      fetch(`${API}/api/wrong-answer`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -331,6 +359,19 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
 
       {/* Phaser canvas */}
       <div ref={containerRef} className="phaser-fill" style={{ width: '100%', height: '100%' }} />
+
+      {/* 金幣飄字通知 */}
+      {coinNotifs.map(n => (
+        <div key={n.id} style={{
+          position: 'absolute', top: '12%', right: '6%', zIndex: 400,
+          fontFamily: "'Cubic 11', monospace", fontSize: 22, fontWeight: 'bold',
+          color: '#ffe066', textShadow: '0 2px 8px rgba(0,0,0,0.7)',
+          animation: 'coinFloat 2.2s ease-out forwards',
+          pointerEvents: 'none',
+        }}>
+          +{n.amount} 🪙
+        </div>
+      ))}
 
       {/* EXIT 按鈕 */}
       <button onClick={onBack} style={{
@@ -516,6 +557,11 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete }) {
           0%,100% { transform: translateX(0); filter: none; }
           25%      { transform: translateX(-14px); filter: brightness(3) saturate(0); }
           75%      { transform: translateX(14px);  filter: brightness(3) saturate(0); }
+        }
+        @keyframes coinFloat {
+          0%   { opacity: 1; transform: translateY(0) scale(1); }
+          60%  { opacity: 1; transform: translateY(-60px) scale(1.1); }
+          100% { opacity: 0; transform: translateY(-100px) scale(0.9); }
         }
       `}</style>
     </div>

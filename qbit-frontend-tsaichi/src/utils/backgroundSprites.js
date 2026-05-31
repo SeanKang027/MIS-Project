@@ -16,8 +16,12 @@ export const VILLAGE_BACKGROUNDS = {
   night:   { src: bgVillage1Night, name: '夜晚',         preview: bgVillage1Night },
 };
 
-export const LS_HUB_BG     = 'qbit_equip_bg_hub';
-export const LS_VILLAGE_BG = 'qbit_equip_bg_village';
+export const LS_HUB_BG     = 'qbit_equip_bg_hub';     // legacy fallback key
+export const LS_VILLAGE_BG = 'qbit_equip_bg_village';  // legacy fallback key
 
-export const getHubBg     = () => HUB_BACKGROUNDS[localStorage.getItem(LS_HUB_BG)     || 'default'] || HUB_BACKGROUNDS.default;
-export const getVillageBg = () => VILLAGE_BACKGROUNDS[localStorage.getItem(LS_VILLAGE_BG) || 'default'] || VILLAGE_BACKGROUNDS.default;
+// key 加入帳號，避免不同帳號共用同一設定
+export const lsHubBgKey     = (account) => `qbit_equip_bg_hub_${account || ''}`;
+export const lsVillageBgKey = (account) => `qbit_equip_bg_village_${account || ''}`;
+
+export const getHubBg     = (account) => HUB_BACKGROUNDS[localStorage.getItem(lsHubBgKey(account))     || localStorage.getItem(LS_HUB_BG)     || 'default'] || HUB_BACKGROUNDS.default;
+export const getVillageBg = (account) => VILLAGE_BACKGROUNDS[localStorage.getItem(lsVillageBgKey(account)) || localStorage.getItem(LS_VILLAGE_BG) || 'default'] || VILLAGE_BACKGROUNDS.default;

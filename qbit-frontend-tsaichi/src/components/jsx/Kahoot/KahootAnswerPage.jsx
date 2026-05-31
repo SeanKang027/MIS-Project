@@ -1,5 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import socket from '../../../socket';
+
+const API = 'http://localhost:5001';
+
+// 排名獎勵：第1名80、第2名50、第3名30、其餘15
+const RANK_COIN_AWARDS = [80, 50, 30, 15];
+
 import KahootBackground from '../../../assets/Kahoot/KahootBackground.png';
 import TimerImg from '../../../assets/Kahoot/timer.png';
 import RedOption from '../../../assets/Kahoot/RedOption.png';
@@ -74,11 +80,10 @@ function LeaderboardPanel({ players = [] }) {
   );
 }
 
-function KahootAnswerPage({ code, onBack }) {
-  
-  
+function KahootAnswerPage({ code, account, myNickname, onBack, onCoinsChange }) {
 
   const [phase, setPhase] = useState('idle');
+  const [earnedCoins, setEarnedCoins] = useState(0); // 本場獲得金幣（傳給 GameOverPage）
   const [questionText, setQuestionText] = useState('');
   const [options, setOptions] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(null);
@@ -138,6 +143,29 @@ function KahootAnswerPage({ code, onBack }) {
       setGameOver(data);
       setLeaderboard(data.leaderboard ?? []);
       setPhase('gameover');
+
+      // ── 金幣結算 ──────────────────────────────────────
+      if (account && myNickname) {
+        const lb = data.leaderboard ?? [];
+        const myRank = lb.findIndex(p => p.nickname === myNickname);
+        const rankReward = RANK_COIN_AWARDS[myRank] ?? RANK_COIN_AWARDS[RANK_COIN_AWARDS.length - 1];
+        const winReward  = data.win ? 50 : 0;
+        const total      = rankReward + winReward;
+
+        fetch(`${API}/api/coins/earn`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ account, amount: total }),
+        })
+          .then(r => r.json())
+          .then(d => {
+            if (d.success) {
+              onCoinsChange?.(d.coins);
+              setEarnedCoins(total);
+            }
+          })
+          .catch(() => {});
+      }
     };
 
     const onRoomClosed = ({ reason } = {}) => {
@@ -277,6 +305,8 @@ function KahootAnswerPage({ code, onBack }) {
           maxHp={maxHp}
           code={code}
           onBack={onBack}
+          earnedCoins={earnedCoins}
+          myNickname={myNickname}
         />
       )}
 

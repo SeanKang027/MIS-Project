@@ -21,12 +21,12 @@ function broadcastQuestion(io, room) {
     total: room.questions.length,
     question: q.question,
     options: q.options,
-    timeLimit: 20,
+    timeLimit: 120,
     monsterHp: room.monsterHp,
     maxHp: room.maxHp,
   });
 
-  room.timer = setTimeout(() => endQuestion(io, room), 20000);
+  room.timer = setTimeout(() => endQuestion(io, room), 120000);
 }
 
 function endQuestion(io, room) {
@@ -37,7 +37,7 @@ function endQuestion(io, room) {
   const q = room.questions[room.currentQuestion];
   const playerCount = room.players.size;
   const answerCounts = [0, 0, 0, 0];
-  const timeLimit = 20;
+  const timeLimit = 120;
 
   room.currentAnswers.forEach(({ answerIndex }) => {
     if (answerIndex >= 0 && answerIndex <= 3) answerCounts[answerIndex]++;

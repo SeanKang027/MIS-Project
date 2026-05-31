@@ -32,22 +32,12 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
   const [nearDungeon,     setNearDungeon]     = useState(null);
   const [menuDungeons,    setMenuDungeons]    = useState([]);
   const [showMenu,        setShowMenu]        = useState(false);
-  const [reviewDungeon,   setReviewDungeon]   = useState(null);
-  const [reviewQuestions, setReviewQuestions] = useState([]);
-  const [reviewLoading,   setReviewLoading]   = useState(false);
-
   useEffect(() => {
     callbackRef.current.onBack           = onBack;
     callbackRef.current.onNearPipe       = setNearDungeon;
     callbackRef.current.onEnterDungeon   = onEnterDungeon;
     callbackRef.current.onTeacherPipeClick = (dungeon) => {
-      setReviewDungeon(dungeon);
-      setReviewLoading(true);
-      setReviewQuestions([]);
-      fetch(`http://localhost:5001/api/quiz/sets/${dungeon.setId}`)
-        .then(r => r.json())
-        .then(data => { setReviewQuestions(data.questions ?? []); setReviewLoading(false); })
-        .catch(() => setReviewLoading(false));
+      onEnterDungeon(dungeon);
     };
     callbackRef.current.teleport = (worldX) => {
       const scene = callbackRef.current.scene;
@@ -355,75 +345,6 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
         {village?.village_name || `${account || '冒險者'} 的村莊`}
       </div>
 
-      {/* 教師：題目與答案 Review Modal */}
-      {reviewDungeon && (
-        <div style={{
-          position: 'absolute', inset: 0, zIndex: 300,
-          background: 'rgba(0,0,0,0.88)',
-          display: 'flex', flexDirection: 'column', alignItems: 'center',
-        }}>
-          {/* Header */}
-          <div style={{
-            width: '100%', maxWidth: 820, padding: '20px 24px 0',
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0,
-          }}>
-            <h2 style={{ color: '#fff', fontFamily: "'Cubic 11', monospace", fontSize: 18, margin: 0 }}>
-              📋 {reviewDungeon.name}
-            </h2>
-            <button
-              onClick={() => { setReviewDungeon(null); setReviewQuestions([]); }}
-              style={{
-                background: 'rgba(255,255,255,0.1)', border: '2px solid rgba(255,255,255,0.35)',
-                color: '#fff', borderRadius: 8, padding: '8px 20px',
-                cursor: 'pointer', fontFamily: "'Cubic 11', monospace", fontSize: 13,
-              }}
-            >✕ 關閉</button>
-          </div>
-
-          {/* Question list */}
-          <div style={{
-            width: '100%', maxWidth: 820, flex: 1, overflowY: 'auto',
-            padding: '16px 24px 32px',
-          }}>
-            {reviewLoading && (
-              <p style={{ color: '#aaa', fontFamily: 'monospace', textAlign: 'center', marginTop: 40 }}>載入中...</p>
-            )}
-            {reviewQuestions.map((q, qi) => (
-              <div key={qi} style={{
-                marginBottom: 20, background: 'rgba(255,255,255,0.05)',
-                border: '1px solid rgba(255,255,255,0.12)', borderRadius: 10, padding: '16px 20px',
-              }}>
-                <p style={{ color: '#fff', fontFamily: 'monospace', fontWeight: 'bold', margin: '0 0 12px', fontSize: 14 }}>
-                  Q{qi + 1}. {q.question}
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {q.options?.map((opt, oi) => {
-                    const correct = oi === q.answer_index;
-                    return (
-                      <div key={oi} style={{
-                        padding: '8px 14px', borderRadius: 6,
-                        background: correct ? 'rgba(39,174,96,0.25)' : 'rgba(255,255,255,0.04)',
-                        border: `2px solid ${correct ? '#27ae60' : 'rgba(255,255,255,0.1)'}`,
-                        color: correct ? '#2ecc71' : '#bbb',
-                        fontFamily: 'monospace', fontSize: 13,
-                        display: 'flex', alignItems: 'center', gap: 8,
-                      }}>
-                        {correct && <span style={{ fontWeight: 'bold' }}>✓</span>}
-                        <span>{['A','B','C','D'][oi]}. {opt}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-                {q.explanation && (
-                  <p style={{ color: '#a8d8ff', fontFamily: 'monospace', fontSize: 12, margin: '10px 0 0' }}>
-                    💡 {q.explanation}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

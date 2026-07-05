@@ -3,11 +3,11 @@ import '../css/VillageScene.css';
 import PhaserGame from './PhaserGame.jsx';
 import WrongQuestionsModal from './WrongQuestionsModal.jsx';
 
-import background3  from '../../assets/backgrounds/background3.jpg';
-import exitImg      from '../../assets/3_exit.PNG';
-import doorImg      from '../../assets/3_door.PNG';
-import memoryImg    from '../../assets/3_memory.PNG';
-import generateImg  from '../../assets/4_generate.PNG';
+import background3  from '../../assets/backgrounds/background3.png';
+import exitImg      from '../../assets/village_exit.png';
+import doorImg      from '../../assets/village_door.png';
+import memoryImg    from '../../assets/village_memory.png';
+import generateImg  from '../../assets/teacher_generate.png';
 
 function HomeVillage({ account, onBack, onEnterBuilding, onGenerate }) {
   const [nearBuilding,    setNearBuilding]    = useState(null);

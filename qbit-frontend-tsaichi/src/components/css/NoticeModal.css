@@ -7,9 +7,9 @@
   width: 480px; /* 寬度稍微加寬，比例更精緻 */
   height: 600px; /* 高度稍微加高 */
   
-  /* 1. ✨ 最底層：草地森林背景 (background1.jpg) */
+  /* 1. ✨ 最底層：草地森林背景 (background1.png) */
   background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), /* 稍微暗一點，讓羊皮紙突顯 */
-                    url('../../../assets/backgrounds/background1.jpg'); 
+                    url('../../../assets/backgrounds/background1.png'); 
   background-size: cover;
   background-position: center;
   

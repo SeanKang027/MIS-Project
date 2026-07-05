@@ -1,0 +1,71 @@
+/* 新手教學覆蓋層：與場景根層（如 .game-hub-layer / .village-scene-layer）同層級渲染，
+   利用該根層既有的 overflow:hidden 把鏤空效果精準裁切在遊戲畫面範圍內 */
+
+.tutorial-spotlight-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-tutorial);
+}
+
+.tutorial-spot-ring {
+  position: absolute;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 9999px rgba(0, 0, 0, 0.65),
+    0 0 0 4px var(--primary-yellow),
+    0 0 24px 6px rgba(255, 215, 0, 0.8);
+  transition: left 0.3s ease, top 0.3s ease, width 0.3s ease;
+  animation: tutorialPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes tutorialPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 9999px rgba(0, 0, 0, 0.65),
+      0 0 0 4px var(--primary-yellow),
+      0 0 24px 6px rgba(255, 215, 0, 0.8);
+  }
+  50% {
+    box-shadow:
+      0 0 0 9999px rgba(0, 0, 0, 0.65),
+      0 0 0 6px var(--primary-yellow),
+      0 0 32px 10px rgba(255, 215, 0, 0.95);
+  }
+}
+
+.tutorial-tooltip-slot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(360px, 86%);
+}
+
+.tutorial-tooltip-bottom { bottom: 4%; }
+.tutorial-tooltip-top    { top: 4%; }
+
+.tutorial-tooltip {
+  width: 100%;
+  max-height: none;
+  animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.tutorial-modal-overlay {
+  z-index: var(--z-tutorial-modal);
+}
+
+.tutorial-modal {
+  width: 460px;
+}
+
+.tutorial-body-text {
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-line;
+  margin: 0;
+}
+
+.tutorial-footer {
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -5,6 +5,20 @@
   --primary-yellow: #FFD700;
   --secondary-gray: #E0E0E0;
   --bg-dark: rgba(0, 0, 0, 0.7);
+
+  /* z-index 分層 */
+  --z-hud: 1000;
+  --z-modal: 2000;
+  --z-modal-top: 2100;
+  --z-tutorial: 2500;
+  --z-tutorial-modal: 3000;
+
+  /* 補充調色盤 */
+  --color-black: #000;
+  --color-white: #fff;
+  --color-red: #e74c3c;
+  --color-green: #27ae60;
+  --overlay-dark: rgba(0, 0, 0, 0.75);
 }
 
 /* --- 2. 全域重置與像素渲染 --- */
@@ -32,12 +46,10 @@ html, body {
 
 /* --- 3. 外層滿版容器（填黑色 letterbox） --- */
 .game-screen {
+  position: relative;
   width: 100vw;
   height: 100vh;
   background: #000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
 }
 
@@ -51,20 +63,26 @@ html, body {
   height: 100% !important;
 }
 
-/* --- 固定 16:9 比例的遊戲視窗 --- */
+/* --- 固定設計解析度 1280×720，整體縮放到符合視窗 --- */
 .game-viewport {
-  position: relative;
-  /* 以 16:9 比例填滿視窗，超出的軸向保持黑邊 */
-  width: min(100vw, calc(100vh * 16 / 9));
-  height: min(100vh, calc(100vw * 9 / 16));
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1280px;
+  height: 720px;
+  margin-left: -640px;   /* 向左移 1280/2，讓中心對齊視窗中心 */
+  margin-top:  -360px;   /* 向上移  720/2 */
   overflow: hidden;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  /* 讓 LoginModal / RegisterModal 等非全螢幕元件自動置中 */
   display: flex;
   align-items: center;
   justify-content: center;
+  transform-origin: center center;
+  transform: scale(var(--game-scale, 1));
+  image-rendering: pixelated;
+  image-rendering: -webkit-optimize-contrast; /* Safari */
 }
 
 /* --- 4. 精緻化像素按鈕 (黃色/灰色) --- */

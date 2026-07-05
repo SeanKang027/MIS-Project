@@ -3,11 +3,11 @@ import * as Phaser from 'phaser';
 import { getViewportSize } from '../../utils/viewportSize';
 
 import bgImg          from '../../assets/backgrounds/background_dungeon.png';
-import exitImg         from '../../assets/3_exit.PNG';
+import exitImg         from '../../assets/village_exit.png';
 import KahootBg        from '../../assets/Kahoot/KahootBackground.png';
 import redOpt          from '../../assets/Kahoot/RedOption.png';
 import blueOpt         from '../../assets/Kahoot/BlueOption.png';
-import yellowOpt       from '../../assets/Kahoot/YelloOption.png';
+import yellowOpt       from '../../assets/Kahoot/YellowOption.png';
 import greenOpt        from '../../assets/Kahoot/GreenOption.png';
 import { getCharSprites } from '../../utils/characterSprites.js';
 import './Kahoot/KahootAnswerPage.css';

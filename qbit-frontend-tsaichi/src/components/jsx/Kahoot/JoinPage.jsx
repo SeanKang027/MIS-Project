@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import socket from '../../../socket';
 import PanelImg  from '../../../assets/Kahoot/Enter.png';
-import GrayButton from '../../../assets/Kahoot/GrayBotton.png';
+import GrayButton from '../../../assets/Kahoot/GrayButton.png';
 import PinkButton from '../../../assets/pink_button.png';
 import './JoinPage.css';
 

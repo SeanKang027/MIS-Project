@@ -5,12 +5,12 @@ import NoticeModal from './NoticeModal.jsx';
 import StudentListModal from './StudentListModal.jsx';
 import WrongQuestionsModal from './WrongQuestionsModal.jsx';
 
-import background3 from '../../assets/backgrounds/background3.jpg';
-import exitImg    from '../../assets/3_exit.PNG';
-import doorImg    from '../../assets/3_door.PNG';
-import memoryImg  from '../../assets/3_memory.PNG';
-import notifyImg  from '../../assets/3_notify.PNG';
-import studentImg from '../../assets/3_student.PNG';
+import background3 from '../../assets/backgrounds/background3.png';
+import exitImg    from '../../assets/village_exit.png';
+import doorImg    from '../../assets/village_door.png';
+import memoryImg  from '../../assets/village_memory.png';
+import notifyImg  from '../../assets/village_notice.png';
+import studentImg from '../../assets/village_student.png';
 
 function VillageScene({ account, village, onBack, onEnterBuilding }) {
   const [nearBuilding,    setNearBuilding]    = useState(null);

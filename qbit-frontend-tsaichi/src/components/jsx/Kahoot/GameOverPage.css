@@ -1,5 +1,5 @@
 .go-page {
-  position: fixed;
+  position: absolute;
   inset: 0;
   display: flex;
   z-index: 50;

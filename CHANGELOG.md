@@ -1,5 +1,51 @@
 # CHANGELOG
 
+## [2026-07-05] — 教師端新手教學、UI 一致性重整、資產命名統一、CSS Token 系統
+
+---
+
+### 新功能
+
+#### 教師端新手教學系統（TutorialCoach）
+- 新增 `TutorialCoach.jsx` 可重用教學引擎：支援 spotlight 聚光燈模式（box-shadow 鏤空法）與置中 modal 模式
+- 新增 `HelpButton.jsx`（`?` 浮動按鈕）供教師隨時重播教學
+- 教學觸發條件：首次登入自動啟動，完成後寫入 `localStorage`（`tutorialDone_{scope}_{account}`），同帳號不再重複觸發
+- 覆蓋場景：`TeacherGameHub`（5 步）、`TeacherVillageScene`（6 步）、`CreateDungeon`（4 步）、`TeacherVillageModal`（1 步）、`InfiniteVillageScene`（1 步）、`Kahoot/TeacherPage`（1 步）
+
+#### 固定設計解析度（1280×720 CSS Transform 縮放）
+- 新增 `.game-viewport` 容器，固定 1280×720px，以 `transform: scale(var(--game-scale))` 自動縮放至任意視窗大小
+- `position: fixed` 覆蓋層全部改為 `position: absolute; inset: 0`，解決 CSS transform 內 fixed 定位失效問題
+
+---
+
+### 調整
+
+#### CSS 設計 Token 系統
+- `App.css :root` 新增 z-index 分層變數（`--z-hud: 1000`、`--z-modal: 2000`、`--z-modal-top: 2100`、`--z-tutorial: 2500`、`--z-tutorial-modal: 3000`）及補充色彩變數
+- `SettingsModal.css` z-index: 9999 → `var(--z-modal)`（消除異常高優先層）
+- `GameHub.css`、`RetroModal.css`、`EnterVillageModal.css`、`QuestionDetailModal.css`、`TutorialCoach.css`、`HelpButton.css` 中的硬編碼顏色（`#FFD700`、`#ffcc00`）改為 `var(--primary-yellow)`
+- 上述檔案中的硬編碼字型（`'Cubic 11'`、`'Courier New'`、`'Press Start 2P'`）改為 `var(--pixel-font)`
+
+#### 資產命名統一
+- 修正 Kahoot 資料夾拼字錯誤：`GrayBotton.png` → `GrayButton.png`、`YelloOption.png` → `YellowOption.png`
+- 村莊建築資產去除無意義數字前綴：`3_door.PNG` → `village_door.png`、`3_exit.PNG` → `village_exit.png`、`3_memory.PNG` → `village_memory.png`、`3_notify.PNG` → `village_notice.png`、`3_student.PNG` → `village_student.png`
+- 教師功能建築資產統一命名：`4_analysis.PNG` → `teacher_analysis.png`、`4_generate.PNG` → `teacher_generate.png`、`4_publish.PNG` → `teacher_publish.png`、`4_student.PNG` → `teacher_students.png`
+- Hub 入口塔命名修正：`enter.png` → `hub_tower.png`（語意更明確）
+- 修正異常檔名：`backgroundVillage1_night'.png`（多餘單引號）→ `backgroundVillage1_night.png`
+
+#### 組件命名統一
+- `GameHubTeacher.jsx` → `TeacherGameHub.jsx`，函數名改為 `TeacherGameHub`，與 `TeacherVillageScene`、`TeacherVillageModal`、`TeacherPage` 統一使用 Teacher 前綴
+- `App.jsx` import 同步更新
+
+#### 程式碼整合
+- 新增 `src/utils/hubConfig.js`，export `HUB_BUILDING_POSITIONS`（4 個建築物的 left/top/width）
+- `GameHub.jsx` 與 `TeacherGameHub.jsx` 的 `buildings` 陣列改以 spread 引入共用位置，消除重複維護兩份相同座標的問題
+
+#### 背景圖片升級
+- 三個背景圖轉換為 1280×720 PNG（`background1/2/3.png`），替換原始 JPEG，消除壓縮模糊
+
+---
+
 ## [2026-05-09] — 後端整合、學生管理、公告系統、RWD 修正、戶外地圖補強、彈窗樣式統一、Kahoot 強化
 
 ---

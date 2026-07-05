@@ -2,18 +2,21 @@ import { useState } from 'react';
 import SettingsModal from './SettingsModal.jsx';
 import NoticeModal from './NoticeModal.jsx';
 import TeacherVillageModal from './TeacherVillageModal.jsx';
+import TutorialCoach from './TutorialCoach.jsx';
+import HelpButton from './HelpButton.jsx';
 import '../css/GameHub.css';
 
 // 引入與學生端相同的素材
 import { getHubBg } from '../../utils/backgroundSprites.js';
+import { HUB_BUILDING_POSITIONS } from '../../utils/hubConfig.js';
 import { getCharSprites } from '../../utils/characterSprites.js';
 import { LS_AVATAR_COLOR, DEFAULT_AVATAR_COLOR } from './ShopScene.jsx';
 import logoutImg from '../../assets/logout.png';
-import enterImg from '../../assets/enter.png';
+import enterImg from '../../assets/hub_tower.png';
 import notifyImg from '../../assets/notify.png';
 import shopImg from '../../assets/shop.png';
 
-function GameHubTeacher({ account, password, onLogout, onRename, onPasswordChange, onEnterVillage, onEnterShop }) {
+function TeacherGameHub({ account, password, onLogout, onRename, onPasswordChange, onEnterVillage, onEnterShop }) {
   const background2 = getHubBg(account).src;
   const charPreview = getCharSprites(account).preview;
   const avatarColor = localStorage.getItem(LS_AVATAR_COLOR) || DEFAULT_AVATAR_COLOR;
@@ -22,16 +25,59 @@ function GameHubTeacher({ account, password, onLogout, onRename, onPasswordChang
   const [showVillageModal, setShowVillageModal] = useState(false);
   const [hoveredBuilding,  setHoveredBuilding]  = useState(null);
 
-  // 教師端：僅保留左側三個核心物件
+  // ── 新手教學 ──────────────────────────────────────────────
+  const [showTutorial, setShowTutorial] = useState(
+    () => !!account && !localStorage.getItem(`tutorialDone_hub_${account}`)
+  );
+  const [tutorialStep, setTutorialStep] = useState(0);
+
+  const finishHubTutorial = () => {
+    if (account) localStorage.setItem(`tutorialDone_hub_${account}`, '1');
+    setShowTutorial(false);
+  };
+
   const buildings = [
-    { id: 'logout',   img: logoutImg, label: 'LogOut',           action: onLogout,                        left: '-5%', top: '42%', width: '28%' },
-    { id: 'training', img: enterImg,  label: 'Training Manager', action: () => setShowVillageModal(true), left: '30%', top: '21%', width: '14%' },
-    { id: 'notice',   img: notifyImg, label: 'Notice Board',     action: () => setShowNotice(true),       left: '58%', top: '30%', width: '17%' },
-    { id: 'shop',     img: shopImg,   label: 'Shop',             action: () => onEnterShop?.(),          left: '80%', top: '42%', width: '17%' },
+    { id: 'logout',   img: logoutImg, label: 'LogOut',           action: onLogout,                        ...HUB_BUILDING_POSITIONS.logout },
+    { id: 'training', img: enterImg,  label: 'Training Manager', action: () => setShowVillageModal(true), ...HUB_BUILDING_POSITIONS.tower  },
+    { id: 'notice',   img: notifyImg, label: 'Notice Board',     action: () => setShowNotice(true),       ...HUB_BUILDING_POSITIONS.notice },
+    { id: 'shop',     img: shopImg,   label: 'Shop',             action: () => onEnterShop?.(),          ...HUB_BUILDING_POSITIONS.shop   },
+  ];
+
+  const hubTutorialSteps = [
+    {
+      target: null,
+      title: '歡迎使用 Qbit 教師後台！',
+      body: '讓我們快速了解一下這裡的功能。',
+    },
+    {
+      target: buildings.find(b => b.id === 'training'),
+      title: '訓練管理室 Training Manager',
+      body: '點擊這裡建立或進入你的村莊，開始管理班級。',
+    },
+    {
+      target: buildings.find(b => b.id === 'notice'),
+      title: '公告欄 Notice Board',
+      body: '在這裡查看與發布給學生的公告。',
+    },
+    {
+      target: buildings.find(b => b.id === 'shop'),
+      title: '商店 Shop',
+      body: '使用金幣購買角色造型與裝飾。',
+    },
+    {
+      target: null,
+      title: '準備好了嗎？',
+      body: '點擊『訓練管理室』開始建立你的第一個村莊吧！',
+    },
   ];
 
   return (
     <div className="game-hub-layer teacher-mode">
+      <HelpButton
+        style={{ left: 20, top: 20, right: 'auto' }}
+        onClick={() => { setTutorialStep(0); setShowTutorial(true); }}
+      />
+
       {/* 頂部狀態欄：顯示教師身分 */}
       <div className="hub-status-bar">
         <div className="avatar-placeholder" style={{ background: avatarColor, overflow: 'hidden', padding: 0 }}>
@@ -83,8 +129,18 @@ function GameHubTeacher({ account, password, onLogout, onRename, onPasswordChang
           onEnterVillage={(village) => { setShowVillageModal(false); onEnterVillage(village); }}
         />
       )}
+
+      {showTutorial && (
+        <TutorialCoach
+          steps={hubTutorialSteps}
+          stepIndex={tutorialStep}
+          onStepChange={setTutorialStep}
+          onSkip={finishHubTutorial}
+          onDone={finishHubTutorial}
+        />
+      )}
     </div>
   );
 }
 
-export default GameHubTeacher;
+export default TeacherGameHub;

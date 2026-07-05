@@ -72,9 +72,9 @@
   position: absolute;
   top: -45px;
   background: rgba(0, 0, 0, 0.8);
-  color: #FFD700;
+  color: var(--primary-yellow);
   padding: 4px 12px;
-  font-family: 'Cubic 11', sans-serif;
+  font-family: var(--pixel-font);
   font-size: 13px;
   border: 2px solid #fff;
   white-space: nowrap;
@@ -109,7 +109,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Press Start 2P', monospace;
+  font-family: var(--pixel-font);
   font-size: 26px;
   color: #fff;
   flex-shrink: 0;
@@ -123,7 +123,7 @@
 }
 
 .player-name-text {
-  font-family: 'Cubic 11', 'Courier New', monospace;
+  font-family: var(--pixel-font);
   font-size: 22px;
   font-weight: bold;
   color: #1a1a2e;
@@ -131,7 +131,7 @@
 }
 
 .player-role-tag {
-  font-family: 'Courier New', monospace;
+  font-family: var(--pixel-font);
   font-size: 13px;
   font-weight: bold;
   color: rgba(60, 60, 100, 0.75);
@@ -178,7 +178,7 @@
 }
 
 .coin-amount {
-  font-family: 'Cubic 11', 'Courier New', monospace;
+  font-family: var(--pixel-font);
   font-size: 18px;
   font-weight: bold;
   color: #7a5800;

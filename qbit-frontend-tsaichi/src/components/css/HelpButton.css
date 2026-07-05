@@ -1,0 +1,29 @@
+.help-replay-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: calc(var(--z-hud) + 500);
+  width: 36px;
+  height: 36px;
+  border: 3px solid #000;
+  border-radius: 50%;
+  background-color: var(--primary-yellow);
+  font-family: var(--pixel-font);
+  font-size: 16px;
+  font-weight: bold;
+  color: #000;
+  cursor: pointer;
+  box-shadow: 3px 3px 0px #000;
+  transition: all 0.1s ease;
+}
+
+.help-replay-btn:hover {
+  background-color: #fff;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #000;
+}
+
+.help-replay-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #000;
+}

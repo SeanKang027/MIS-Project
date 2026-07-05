@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import './App.css'
 import { useAudio } from './utils/AudioContext.jsx'
-import bgImage from './assets/backgrounds/background1.jpg'
+import bgImage from './assets/backgrounds/background1.png'
 import titleImg from './assets/qbit_logo.png'
 
 // 引入零件
@@ -9,7 +9,7 @@ import StartScreen from './components/jsx/StartScreen.jsx'
 import LoginModal from './components/jsx/LoginModal.jsx'
 import RegisterModal from './components/jsx/RegisterModal.jsx'
 import GameHub from './components/jsx/GameHub.jsx';
-import GameHubTeacher from './components/jsx/GameHubTeacher.jsx';
+import TeacherGameHub from './components/jsx/TeacherGameHub.jsx';
 import VillageScene from './components/jsx/VillageScene.jsx';
 import TeacherVillageScene from './components/jsx/TeacherVillageScene.jsx';
 import InfiniteVillageScene from './components/jsx/InfiniteVillageScene.jsx';
@@ -28,6 +28,17 @@ const API = 'http://localhost:5001';
 function App() {
   const { playBgm } = useAudio()
   const [scene, setScene]           = useState('START')
+
+  // 根據視窗大小計算縮放比例，維持 1280×720 設計解析度
+  useEffect(() => {
+    const update = () => {
+      const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+      document.documentElement.style.setProperty('--game-scale', s);
+    };
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
 
   useEffect(() => {
     playBgm('/audio/bgm/main.mp3')
@@ -160,6 +171,7 @@ function App() {
 
       {scene === 'CREATE_DUNGEON' && (
         <CreateDungeon
+          account={userAccount}
           onBack={() => setScene('TEACHER_VILLAGE')}
           villageId={activeVillage?.village_id}
           onCreateDungeon={(dungeon) => {
@@ -240,13 +252,14 @@ function App() {
         <div style={{ position: 'absolute', inset: 0, zIndex: 100 }}>
           <TeacherPage
             setId={activeDungeon?.setId}
+            account={userAccount}
             onBack={() => setScene('INFINITE_VILLAGE')}
           />
         </div>
       )}
 
       {scene === 'GAME_HUB_TEACHER' && (
-        <GameHubTeacher
+        <TeacherGameHub
           account={userAccount}
           password={userPassword}
           onLogout={() => setScene('START')}

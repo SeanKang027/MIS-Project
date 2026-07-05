@@ -1,9 +1,8 @@
-import bg2Default from '../assets/backgrounds/background2.jpg';
+import bg2Default from '../assets/backgrounds/background2.png';
 import bg2Night    from '../assets/backgrounds/background2_night.png';
 import bg2Sunset   from '../assets/backgrounds/background2_sunset.png';
 import bgVillage1  from '../assets/backgrounds/backgroundVillage1.png';
-// eslint-disable-next-line import/no-unresolved
-import bgVillage1Night from "../assets/backgrounds/backgroundVillage1_night'.png";
+import bgVillage1Night from '../assets/backgrounds/backgroundVillage1_night.png';
 
 export const HUB_BACKGROUNDS = {
   default: { src: bg2Default,  name: '白天（預設）', preview: bg2Default },

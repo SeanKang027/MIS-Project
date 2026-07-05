@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as Phaser from 'phaser';
 import { getViewportSize } from '../../utils/viewportSize';
+import TutorialCoach from './TutorialCoach.jsx';
 
 import { getVillageBg } from '../../utils/backgroundSprites.js';
 import startImg     from '../../assets/start.png';
@@ -32,6 +33,22 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
   const [nearDungeon,     setNearDungeon]     = useState(null);
   const [menuDungeons,    setMenuDungeons]    = useState([]);
   const [showMenu,        setShowMenu]        = useState(false);
+
+  // ── 新手教學（教師單步提示）──────────────────────────────────
+  const [showTutorialTip, setShowTutorialTip] = useState(
+    () => !!(isTeacher && account) && !localStorage.getItem(`tutorialDone_infiniteVillage_${account}`)
+  );
+  const finishInfiniteVillageTip = () => {
+    if (account) localStorage.setItem(`tutorialDone_infiniteVillage_${account}`, '1');
+    setShowTutorialTip(false);
+  };
+  const infiniteVillageTipSteps = [
+    {
+      target: null,
+      title: '開放世界地圖',
+      body: '紅色水管是 BOSS 地下城，靠近並進入即可開啟即時 Kahoot 競賽；綠色水管則是學生可自行闖關的 MONSTER 地下城。',
+    },
+  ];
   useEffect(() => {
     callbackRef.current.onBack           = onBack;
     callbackRef.current.onNearPipe       = setNearDungeon;
@@ -207,8 +224,12 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
         callbackRef.current.onNearPipe?.(closest);
       }
 
-      // scroll CSS background in sync with Phaser camera (background is not a Phaser texture)
-      if (bgDivRef.current) bgDivRef.current.style.backgroundPositionX = `-${this.cameras.main.scrollX}px`;
+      // scroll CSS background in sync with Phaser camera
+      // scrollX 是 Phaser world px，背景 div 是 1280px CSS 空間 → 需乘上比例換算
+      if (bgDivRef.current) {
+        const bgScrollX = this.cameras.main.scrollX * (1280 / W);
+        bgDivRef.current.style.backgroundPositionX = `-${bgScrollX}px`;
+      }
 
       // 動態新增後來建立的地下城 pipe
       dungeonsRef.current.forEach((d) => {
@@ -344,6 +365,16 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
       }}>
         {village?.village_name || `${account || '冒險者'} 的村莊`}
       </div>
+
+      {showTutorialTip && (
+        <TutorialCoach
+          steps={infiniteVillageTipSteps}
+          stepIndex={0}
+          onStepChange={() => {}}
+          onSkip={finishInfiniteVillageTip}
+          onDone={finishInfiniteVillageTip}
+        />
+      )}
 
     </div>
   );

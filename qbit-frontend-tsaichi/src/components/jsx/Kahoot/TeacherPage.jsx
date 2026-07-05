@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import socket from '../../../socket';
+import TutorialCoach from '../TutorialCoach.jsx';
 import KahootBackground from '../../../assets/Kahoot/KahootBackground.png';
 import PanelImg from '../../../assets/Kahoot/Enter.png';
 import GrayBox from '../../../assets/Kahoot/GrayBox.png';
@@ -8,7 +9,7 @@ import TimerImg from '../../../assets/Kahoot/timer.png';
 import AwardImg from '../../../assets/Kahoot/award.png';
 import RedOption from '../../../assets/Kahoot/RedOption.png';
 import BlueOption from '../../../assets/Kahoot/BlueOption.png';
-import YellowOption from '../../../assets/Kahoot/YelloOption.png';
+import YellowOption from '../../../assets/Kahoot/YellowOption.png';
 import GreenOption from '../../../assets/Kahoot/GreenOption.png';
 import MonsterScene from './MonsterScene';
 import GameOverPage from './GameOverPage';
@@ -64,8 +65,15 @@ function LeaderboardPanel({ players = [] }) {
   );
 }
 
-function TeacherPage({ setId, onBack }) {
-  
+const kahootHostTipSteps = [
+  {
+    target: null,
+    title: '即時主持畫面',
+    body: '這是即時主持畫面。你可以看到目前題目、倒數計時，以及學生即時作答的排行榜。準備好就可以開始競賽！',
+  },
+];
+
+function TeacherPage({ setId, onBack, account }) {
 
   const [code, setCode] = useState(null);
   const [phase, setPhase] = useState('waiting');
@@ -79,6 +87,15 @@ function TeacherPage({ setId, onBack }) {
   const [leaderboard, setLeaderboard] = useState([]);
   const [gameOver, setGameOver] = useState(null);
   const countdownRef = useRef(null);
+
+  // ── 新手教學（單步提示）──────────────────────────────────
+  const [showTutorialTip, setShowTutorialTip] = useState(
+    () => !!account && !localStorage.getItem(`tutorialDone_kahootHost_${account}`)
+  );
+  const finishKahootHostTip = () => {
+    if (account) localStorage.setItem(`tutorialDone_kahootHost_${account}`, '1');
+    setShowTutorialTip(false);
+  };
 
   useEffect(() => {
     socket.emit('create-room', { setId }, (res) => {
@@ -207,6 +224,16 @@ function TeacherPage({ setId, onBack }) {
             </div>
           )}
         </div>
+
+        {showTutorialTip && (
+          <TutorialCoach
+            steps={kahootHostTipSteps}
+            stepIndex={0}
+            onStepChange={() => {}}
+            onSkip={finishKahootHostTip}
+            onDone={finishKahootHostTip}
+          />
+        )}
       </div>
     );
   }

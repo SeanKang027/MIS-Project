@@ -5,10 +5,11 @@ import EnterVillageModal from './EnterVillageModal.jsx'; // ✨ 新增引入
 import '../css/GameHub.css';
 
 import { getHubBg } from '../../utils/backgroundSprites.js';
+import { HUB_BUILDING_POSITIONS } from '../../utils/hubConfig.js';
 import { getCharSprites } from '../../utils/characterSprites.js';
 import { LS_AVATAR_COLOR, DEFAULT_AVATAR_COLOR } from './ShopScene.jsx';
 import logoutImg from '../../assets/logout.png';
-import enterImg from '../../assets/enter.png';
+import enterImg from '../../assets/hub_tower.png';
 import notifyImg from '../../assets/notify.png';
 import shopImg from '../../assets/shop.png';
 
@@ -22,10 +23,10 @@ function GameHub({ account, password, coins = 0, onLogout, onRename, onPasswordC
   const [hoveredBuilding, setHoveredBuilding] = useState(null);
 
   const buildings = [
-    { id: 'logout', img: logoutImg, label: 'LogOut', action: onLogout, left: '-5%', top: '42%', width: '28%' },
-    { id: 'enter',  img: enterImg,  label: 'Enter',  action: () => setShowEnterModal(true), left: '30%', top: '21%', width: '14%' },
-    { id: 'notify', img: notifyImg, label: 'Notice', action: () => setShowNotice(true), left: '58%', top: '30%', width: '17%' },
-    { id: 'shop',   img: shopImg,   label: 'Shop',   action: () => onEnterShop?.(), left: '80%', top: '42%', width: '17%' },
+    { id: 'logout', img: logoutImg, label: 'LogOut', action: onLogout,                       ...HUB_BUILDING_POSITIONS.logout },
+    { id: 'enter',  img: enterImg,  label: 'Enter',  action: () => setShowEnterModal(true),  ...HUB_BUILDING_POSITIONS.tower  },
+    { id: 'notify', img: notifyImg, label: 'Notice', action: () => setShowNotice(true),       ...HUB_BUILDING_POSITIONS.notice },
+    { id: 'shop',   img: shopImg,   label: 'Shop',   action: () => onEnterShop?.(),          ...HUB_BUILDING_POSITIONS.shop   },
   ];
 
   return (

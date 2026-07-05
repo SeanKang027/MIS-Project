@@ -1,5 +1,14 @@
 import { useState, useEffect } from 'react';
+import TutorialCoach from './TutorialCoach.jsx';
 import '../css/EnterVillageModal.css';
+
+const villageTipSteps = [
+  {
+    target: null,
+    title: '建立或加入村莊',
+    body: '建立村莊（CREATE VILLAGE）來開設新班級，或從右側選取已建立的村莊並點擊 ENTER 進入。建立成功後會產生一個邀請碼，分享給學生即可加入！',
+  },
+];
 
 function TeacherVillageModal({ account, onClose, onEnterVillage }) {
   const [villageName,  setVillageName]  = useState('');
@@ -7,6 +16,15 @@ function TeacherVillageModal({ account, onClose, onEnterVillage }) {
   const [villages,     setVillages]     = useState([]);
   const [selectedId,   setSelectedId]   = useState('');
   const [loading,      setLoading]      = useState(false);
+
+  // ── 新手教學（單步提示）──────────────────────────────────
+  const [showTip, setShowTip] = useState(
+    () => !!account && !localStorage.getItem(`tutorialDone_villageModal_${account}`)
+  );
+  const finishVillageTip = () => {
+    if (account) localStorage.setItem(`tutorialDone_villageModal_${account}`, '1');
+    setShowTip(false);
+  };
 
   // 拉取該教師已建立的村莊
   const fetchVillages = () => {
@@ -141,6 +159,16 @@ function TeacherVillageModal({ account, onClose, onEnterVillage }) {
 
         </div>
       </div>
+
+      {showTip && (
+        <TutorialCoach
+          steps={villageTipSteps}
+          stepIndex={0}
+          onStepChange={() => {}}
+          onSkip={finishVillageTip}
+          onDone={finishVillageTip}
+        />
+      )}
     </div>
   );
 }

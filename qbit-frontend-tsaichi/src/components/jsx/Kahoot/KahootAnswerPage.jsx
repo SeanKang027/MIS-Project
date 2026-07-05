@@ -10,7 +10,7 @@ import KahootBackground from '../../../assets/Kahoot/KahootBackground.png';
 import TimerImg from '../../../assets/Kahoot/timer.png';
 import RedOption from '../../../assets/Kahoot/RedOption.png';
 import BlueOption from '../../../assets/Kahoot/BlueOption.png';
-import YellowOption from '../../../assets/Kahoot/YelloOption.png';
+import YellowOption from '../../../assets/Kahoot/YellowOption.png';
 import GreenOption from '../../../assets/Kahoot/GreenOption.png';
 import AwardImg from '../../../assets/Kahoot/award.png';
 import MonsterScene from './MonsterScene';

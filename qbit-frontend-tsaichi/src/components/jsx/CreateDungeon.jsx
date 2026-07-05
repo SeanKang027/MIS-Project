@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import TutorialCoach from './TutorialCoach.jsx';
 import '../css/CreateDungeon.css';
 
 import bgImg      from '../../assets/upload_background.png';
@@ -20,13 +21,47 @@ const RED_PIPES = [
   { key: 'redPipe2', img: redPipe2Img },
 ];
 
-function CreateDungeon({ onBack, onCreateDungeon, villageId }) {
+const createDungeonTutorialSteps = [
+  {
+    target: null,
+    title: '建立地下城：命名',
+    body: '在『地下城名稱』欄位輸入這個關卡的名稱。',
+  },
+  {
+    target: null,
+    title: '選擇類型',
+    body: '選擇地下城類型：BOSS（即時 Kahoot 競賽用）或 MONSTER（學生自行闖關）。',
+  },
+  {
+    target: null,
+    title: '選擇題數',
+    body: '選擇要產生的題數：10 / 20 / 30 題。',
+  },
+  {
+    target: null,
+    title: '上傳教材並送出',
+    body: '點擊上傳區塊選擇 PDF 教材，AI 會自動依內容出題，完成後點擊 CREATE 送出！',
+  },
+];
+
+function CreateDungeon({ onBack, onCreateDungeon, villageId, account }) {
   const [dungeonName, setDungeonName]     = useState('');
   const [type, setType]                   = useState('BOSS');
   const [questionCount, setQuestionCount] = useState(10);
   const [selectedFile, setSelectedFile]   = useState(null);
   const [loading, setLoading]             = useState(false);
   const [error, setError]                 = useState('');
+
+  // ── 新手教學 ──────────────────────────────────────────────
+  const [showTutorial, setShowTutorial] = useState(
+    () => !!account && !localStorage.getItem(`tutorialDone_createDungeon_${account}`)
+  );
+  const [tutorialStep, setTutorialStep] = useState(0);
+
+  const finishCreateDungeonTutorial = () => {
+    if (account) localStorage.setItem(`tutorialDone_createDungeon_${account}`, '1');
+    setShowTutorial(false);
+  };
 
   const handleCreate = async () => {
     if (!dungeonName.trim())  { setError('請輸入地下城名稱'); return; }
@@ -181,6 +216,16 @@ function CreateDungeon({ onBack, onCreateDungeon, villageId }) {
         <img src={pinkBtnImg} className="create-btn-img" alt="create" />
         <span className="create-text">{loading ? '...' : 'CREATE'}</span>
       </div>
+
+      {showTutorial && (
+        <TutorialCoach
+          steps={createDungeonTutorialSteps}
+          stepIndex={tutorialStep}
+          onStepChange={setTutorialStep}
+          onSkip={finishCreateDungeonTutorial}
+          onDone={finishCreateDungeonTutorial}
+        />
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import '../css/RetroModal.css';
 import '../css/AnalysisModal.css';
 import QuestionDetailModal from './QuestionDetailModal.jsx';
 import { useEscToClose } from '../../utils/useEscToClose.js';
+import { API_BASE } from '../../config.js';
 
 function formatSetLabel(s) {
   const d = new Date(Number(s.dungeon_ts));
@@ -22,7 +23,7 @@ function AnalysisModal({ account, villageId, onClose }) {
   useEscToClose(detailQuestion ? () => setDetailQuestion(null) : onClose);
 
   useEffect(() => {
-    fetch('http://localhost:5001/api/analysis/sets')
+    fetch(`${API_BASE}/api/analysis/sets`)
       .then(r => r.json())
       .then(d => { if (d.success) setSets(d.sets); })
       .catch(() => {});
@@ -31,7 +32,7 @@ function AnalysisModal({ account, villageId, onClose }) {
   useEffect(() => {
     if (!villageId || !selectedSet) { setData(null); return; }
     setLoading(true);
-    fetch(`http://localhost:5001/api/analysis/village/${villageId}/set/${selectedSet}`)
+    fetch(`${API_BASE}/api/analysis/village/${villageId}/set/${selectedSet}`)
       .then(r => r.json())
       .then(d => { if (d.success) setData(d); })
       .catch(() => {})

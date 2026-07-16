@@ -24,7 +24,8 @@ import KahootAnswerPage from './components/jsx/Kahoot/KahootAnswerPage.jsx';
 import TeacherPage     from './components/jsx/Kahoot/TeacherPage.jsx';
 import ShopScene       from './components/jsx/ShopScene.jsx';
 
-const API = 'http://localhost:5001';
+import { API_BASE } from './config.js';
+const API = API_BASE;
 
 function App() {
   const { playBgm } = useAudio()

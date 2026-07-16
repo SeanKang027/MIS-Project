@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import '../css/RetroModal.css';
 import { useEscToClose } from '../../utils/useEscToClose.js';
+import { API_BASE } from '../../config.js';
 
 function NoticeModal({ account, villageId, isTeacher, onClose }) {
   useEscToClose(onClose);
@@ -19,10 +20,10 @@ function NoticeModal({ account, villageId, isTeacher, onClose }) {
 
   const fetchNotices = () => {
     const url = villageId
-      ? `http://localhost:5001/api/notices/${villageId}`
+      ? `${API_BASE}/api/notices/${villageId}`
       : isTeacher
-        ? `http://localhost:5001/api/notices/teacher/${encodeURIComponent(account)}`
-        : `http://localhost:5001/api/notices/student/${encodeURIComponent(account)}`;
+        ? `${API_BASE}/api/notices/teacher/${encodeURIComponent(account)}`
+        : `${API_BASE}/api/notices/student/${encodeURIComponent(account)}`;
     setLoading(true);
     fetch(url)
       .then(r => r.json())
@@ -40,7 +41,7 @@ function NoticeModal({ account, villageId, isTeacher, onClose }) {
 
   const handleDelete = async (noticeId) => {
     if (!window.confirm('確定刪除這則公告？')) return;
-    await fetch(`http://localhost:5001/api/notice/${noticeId}`, {
+    await fetch(`${API_BASE}/api/notice/${noticeId}`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ account }),

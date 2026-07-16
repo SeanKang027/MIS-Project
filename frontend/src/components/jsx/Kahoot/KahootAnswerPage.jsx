@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import socket from '../../../socket';
 
-const API = 'http://localhost:5001';
+import { API_BASE } from '../../../config.js';
+const API = API_BASE;
 
 // 排名獎勵：第1名80、第2名50、第3名30、其餘15
 const RANK_COIN_AWARDS = [80, 50, 30, 15];

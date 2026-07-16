@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import '../css/RetroModal.css';
 import '../css/WrongQuestionsModal.css';
 import { useEscToClose } from '../../utils/useEscToClose.js';
+import { API_BASE } from '../../config.js';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'];
 const OPTION_COLORS = ['#e74c3c', '#2980b9', '#d4a017', '#27ae60'];
@@ -14,7 +15,7 @@ function WrongQuestionsModal({ account, onClose }) {
   const [filter,   setFilter]   = useState('all'); // 'all' | 'starred'
 
   useEffect(() => {
-    fetch(`http://localhost:5001/api/wrong-answers/${encodeURIComponent(account)}`)
+    fetch(`${API_BASE}/api/wrong-answers/${encodeURIComponent(account)}`)
       .then(r => r.json())
       .then(data => { if (data.success) setRecords(data.records); })
       .catch(() => {})
@@ -22,7 +23,7 @@ function WrongQuestionsModal({ account, onClose }) {
   }, [account]);
 
   const handleStar = async (id) => {
-    const res = await fetch(`http://localhost:5001/api/wrong-answer/${id}/star`, { method: 'PATCH' });
+    const res = await fetch(`${API_BASE}/api/wrong-answer/${id}/star`, { method: 'PATCH' });
     const data = await res.json();
     if (data.success) {
       setRecords(prev => prev.map(r => r.id === id ? { ...r, is_starred: data.is_starred } : r));
@@ -31,7 +32,7 @@ function WrongQuestionsModal({ account, onClose }) {
 
   const handleDelete = async (id) => {
     if (!window.confirm('確定刪除這筆錯題紀錄？')) return;
-    const res = await fetch(`http://localhost:5001/api/wrong-answer/${id}`, { method: 'DELETE' });
+    const res = await fetch(`${API_BASE}/api/wrong-answer/${id}`, { method: 'DELETE' });
     const data = await res.json();
     if (data.success) setRecords(prev => prev.filter(r => r.id !== id));
   };

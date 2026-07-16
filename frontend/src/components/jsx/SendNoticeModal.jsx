@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import '../css/RetroModal.css';
 import { useEscToClose } from '../../utils/useEscToClose.js';
+import { API_BASE } from '../../config.js';
 
 function SendNoticeModal({ account, villageId, villageName, onClose }) {
   useEscToClose(onClose);
@@ -12,7 +13,7 @@ function SendNoticeModal({ account, villageId, villageName, onClose }) {
     if (!content.trim()) { alert('請輸入公告內容'); return; }
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:5001/api/notice', {
+      const res = await fetch(`${API_BASE}/api/notice`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ villageId, account, content }),

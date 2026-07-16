@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import TutorialCoach from './TutorialCoach.jsx';
 import '../css/CreateDungeon.css';
+import { API_BASE } from '../../config.js';
 
 import bgImg      from '../../assets/upload_background.png';
 import pinkBtnImg from '../../assets/pink_button.png';
@@ -77,7 +78,7 @@ function CreateDungeon({ onBack, onCreateDungeon, villageId, account }) {
       formData.append('materialName', dungeonName.trim());
       formData.append('questionCount', String(questionCount));
 
-      const res = await fetch('http://localhost:5001/api/generate', {
+      const res = await fetch(`${API_BASE}/api/generate`, {
         method: 'POST',
         body: formData,
       });
@@ -86,7 +87,7 @@ function CreateDungeon({ onBack, onCreateDungeon, villageId, account }) {
 
       // 從 DB 抓同村莊最大 worldX，確保不重疊
       const villageParam = villageId ? `?village_id=${villageId}` : '';
-      const dbRes  = await fetch(`http://localhost:5001/api/dungeons${villageParam}`);
+      const dbRes  = await fetch(`${API_BASE}/api/dungeons${villageParam}`);
       const dbData = await dbRes.json();
       const existing = dbData.dungeons ?? [];
       const maxX = existing.length > 0
@@ -111,7 +112,7 @@ function CreateDungeon({ onBack, onCreateDungeon, villageId, account }) {
       };
 
       // 存到後端
-      await fetch('http://localhost:5001/api/dungeon', {
+      await fetch(`${API_BASE}/api/dungeon`, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify(dungeon),

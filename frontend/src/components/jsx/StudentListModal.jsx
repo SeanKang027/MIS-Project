@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import '../css/RetroModal.css';
 import { useEscToClose } from '../../utils/useEscToClose.js';
+import { API_BASE } from '../../config.js';
 
 function StudentListModal({ account, villageId, villageName, isTeacher, onClose }) {
   useEscToClose(onClose);
@@ -10,7 +11,7 @@ function StudentListModal({ account, villageId, villageName, isTeacher, onClose 
   const fetchMembers = () => {
     if (!villageId) return;
     setLoading(true);
-    fetch(`http://localhost:5001/api/village/${villageId}/members`)
+    fetch(`${API_BASE}/api/village/${villageId}/members`)
       .then(r => r.json())
       .then(data => { if (data.success) setMembers(data.members); })
       .catch(() => {})
@@ -21,7 +22,7 @@ function StudentListModal({ account, villageId, villageName, isTeacher, onClose 
 
   const handleKick = async (studentAccount) => {
     if (!window.confirm(`確定要將 ${studentAccount} 移出村莊嗎？`)) return;
-    const res = await fetch('http://localhost:5001/api/village/member', {
+    const res = await fetch(`${API_BASE}/api/village/member`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ villageId, studentAccount }),

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as Phaser from 'phaser';
 import { getViewportSize } from '../../utils/viewportSize';
 import TutorialCoach from './TutorialCoach.jsx';
+import { API_BASE } from '../../config.js';
 
 import bgLayer1 from '../../assets/backgrounds/bg_village_layer1.png';
 import bgLayer2 from '../../assets/backgrounds/bg_village_layer2.png';
@@ -77,7 +78,7 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
   // 進場時從後端拉最新地下城列表，並強制最小間距防止重疊
   useEffect(() => {
     const villageParam = village?.village_id ? `?village_id=${village.village_id}` : '';
-    fetch(`http://localhost:5001/api/dungeons${villageParam}`)
+    fetch(`${API_BASE}/api/dungeons${villageParam}`)
       .then(r => r.json())
       .then(data => {
         if (!data.success) return;

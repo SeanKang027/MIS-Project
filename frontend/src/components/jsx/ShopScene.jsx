@@ -3,7 +3,8 @@ import * as Phaser from 'phaser';
 import { CHARACTER_SETS, lsCharKey, DEFAULT_CHAR } from '../../utils/characterSprites.js';
 import { HUB_BACKGROUNDS, VILLAGE_BACKGROUNDS, lsHubBgKey, lsVillageBgKey, getHubBg } from '../../utils/backgroundSprites.js';
 
-const API = 'http://localhost:5001';
+import { API_BASE } from '../../config.js';
+const API = API_BASE;
 
 export const LS_AVATAR_COLOR = 'qbit_equip_avatar_color';
 export const DEFAULT_AVATAR_COLOR = '#4a90d9';

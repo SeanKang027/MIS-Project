@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import '../css/EnterVillageModal.css';
 import { useEscToClose } from '../../utils/useEscToClose.js';
+import { API_BASE } from '../../config.js';
 
 function EnterVillageModal({ account, onClose, onEnterSelf, onEnterOther }) {
   useEscToClose(onClose);
@@ -11,7 +12,7 @@ function EnterVillageModal({ account, onClose, onEnterSelf, onEnterOther }) {
 
   const fetchVillages = () => {
     if (!account) return;
-    fetch(`http://localhost:5001/api/student-villages?account=${encodeURIComponent(account)}`)
+    fetch(`${API_BASE}/api/student-villages?account=${encodeURIComponent(account)}`)
       .then(r => r.json())
       .then(data => { if (data.success) setSavedVillages(data.villages); })
       .catch(() => {});
@@ -23,7 +24,7 @@ function EnterVillageModal({ account, onClose, onEnterSelf, onEnterOther }) {
     if (!inviteCode.trim()) { alert('請輸入邀請碼'); return; }
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:5001/api/village/join', {
+      const res = await fetch(`${API_BASE}/api/village/join`, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({ account, inviteCode: inviteCode.trim() }),

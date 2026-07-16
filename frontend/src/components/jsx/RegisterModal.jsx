@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import "../css/LoginModal.css";
+import { API_BASE } from '../../config.js';
 
 function RegisterModal({ onSignUpSuccess, onBack }) {
   const [account, setAccount] = useState('');
@@ -17,7 +18,7 @@ function RegisterModal({ onSignUpSuccess, onBack }) {
 
     try {
       // 2. 發送 POST 請求到後端 API (Node.js/Express)
-      const response = await axios.post('http://localhost:5001/api/register', {
+      const response = await axios.post(`${API_BASE}/api/register`, {
         account: account,
         password: password,
         role: role

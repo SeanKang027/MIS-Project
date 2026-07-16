@@ -3,6 +3,7 @@ import * as Phaser from 'phaser';
 import { getViewportSize } from '../../utils/viewportSize';
 import { getCharSprites } from '../../utils/characterSprites.js';
 import { getVillageBg } from '../../utils/backgroundSprites.js';
+import { API_BASE } from '../../config.js';
 
 import startImg   from '../../assets/start.png';
 import pipe1Img   from '../../assets/pipe/greenPipe1.png';
@@ -88,7 +89,7 @@ export default function HomeVillageScene({ account, onBack, onEnterDungeon }) {
       callbackRef.current.player = player;
 
       // 只載入此帳號建立的地下城
-      fetch(`http://localhost:5001/api/dungeons?creator_account=${encodeURIComponent(account || '')}`)
+      fetch(`${API_BASE}/api/dungeons?creator_account=${encodeURIComponent(account || '')}`)
         .then(r => r.json())
         .then(data => {
           if (!data.success || !data.dungeons?.length) return;

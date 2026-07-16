@@ -9,7 +9,10 @@ const jwt = require('jsonwebtoken');
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
-  cors: { origin: /^http:\/\/localhost:\d+$/, methods: ['GET', 'POST'] },
+  cors: {
+    origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : true,
+    methods: ['GET', 'POST'],
+  },
 });
 
 app.use(cors());

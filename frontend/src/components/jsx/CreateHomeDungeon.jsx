@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import '../css/CreateDungeon.css';
+import { API_BASE } from '../../config.js';
 
 import bgImg      from '../../assets/upload_background.png';
 import pinkBtnImg from '../../assets/pink_button.png';
@@ -34,7 +35,7 @@ function CreateHomeDungeon({ onBack, onCreateDungeon, account }) {
       formData.append('materialName', dungeonName.trim());
       formData.append('questionCount', String(questionCount));
 
-      const res = await fetch('http://localhost:5001/api/generate', {
+      const res = await fetch(`${API_BASE}/api/generate`, {
         method: 'POST',
         body: formData,
       });
@@ -42,7 +43,7 @@ function CreateHomeDungeon({ onBack, onCreateDungeon, account }) {
       if (!res.ok) throw new Error(data.error || '出題失敗');
 
       // 只計算此帳號自己的地下城 worldX，避免受教師地下城影響
-      const dbRes  = await fetch(`http://localhost:5001/api/dungeons?creator_account=${encodeURIComponent(account || '')}`);
+      const dbRes  = await fetch(`${API_BASE}/api/dungeons?creator_account=${encodeURIComponent(account || '')}`);
       const dbData = await dbRes.json();
       const existing = dbData.dungeons ?? [];
       const maxX = existing.length > 0
@@ -64,7 +65,7 @@ function CreateHomeDungeon({ onBack, onCreateDungeon, account }) {
         creator_account: account || '',
       };
 
-      await fetch('http://localhost:5001/api/dungeon', {
+      await fetch(`${API_BASE}/api/dungeon`, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify(dungeon),

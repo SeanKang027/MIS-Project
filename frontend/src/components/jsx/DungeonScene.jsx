@@ -48,7 +48,8 @@ const MONSTER_SCALE = 0.50;
 const BATTLE_COOLDOWN = 1000; // 答完後不立即觸發（ms）
 // ─────────────────────────────────────────────────────────
 
-const API = 'http://localhost:5001';
+import { API_BASE } from '../../config.js';
+const API = API_BASE;
 
 export default function DungeonScene({ dungeon, account, onBack, onComplete, onCoinsChange }) {
   const containerRef  = useRef(null);
@@ -102,9 +103,9 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete, onC
     if (!dungeon?.setId) { syncPhase('walking'); return; }
 
     Promise.all([
-      fetch(`http://localhost:5001/api/quiz/sets/${dungeon.setId}`).then(r => r.json()),
+      fetch(`${API_BASE}/api/quiz/sets/${dungeon.setId}`).then(r => r.json()),
       account
-        ? fetch(`http://localhost:5001/api/dungeon-progress/${encodeURIComponent(account)}/${dungeon.id}`)
+        ? fetch(`${API_BASE}/api/dungeon-progress/${encodeURIComponent(account)}/${dungeon.id}`)
             .then(r => r.json()).catch(() => ({ completed: [] }))
         : Promise.resolve({ completed: [] }),
     ]).then(([quizData, progressData]) => {

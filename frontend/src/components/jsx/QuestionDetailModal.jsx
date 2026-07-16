@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import '../css/RetroModal.css';
 import '../css/QuestionDetailModal.css';
 import { useEscToClose } from '../../utils/useEscToClose.js';
+import { API_BASE } from '../../config.js';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'];
 const OPTION_COLORS = ['#c0392b', '#2980b9', '#d4a017', '#27ae60'];
@@ -12,7 +13,7 @@ function QuestionDetailModal({ setId, villageId, questionIdx, onClose }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`http://localhost:5001/api/analysis/village/${villageId}/set/${setId}/question/${questionIdx}`)
+    fetch(`${API_BASE}/api/analysis/village/${villageId}/set/${setId}/question/${questionIdx}`)
       .then(r => r.json())
       .then(d => { if (d.success) setData(d); })
       .catch(() => {})

@@ -8,10 +8,8 @@ RPG + Kahoot 混合式互動答題系統。教師上傳 PDF → AI 自動出題 
 
 ```
 MIS-Project/
-├── qbit-frontend-tsaichi/   # 主前端（React + Vite）
+├── frontend/                # 主前端（React + Vite）
 ├── server/                  # 統一後端（Express + Socket.io）
-├── Qbit-react/              # Sheena 前端（參考用，已整合至主前端）
-├── client/                  # 原始簡易前端（參考用）
 └── 20260425qbit.sql         # PostgreSQL 基礎 schema
 ```
 
@@ -74,7 +72,7 @@ node index.js
 ### 前端（port 5173）
 
 ```bash
-cd qbit-frontend-tsaichi
+cd frontend
 npm install
 npm run dev
 ```

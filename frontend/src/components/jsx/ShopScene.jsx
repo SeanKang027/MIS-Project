@@ -86,9 +86,9 @@ function CharacterPreview({ charId }) {
     const SPEED = 180;
 
     function create() {
-      const img = this.add.image(W / 2, H / 2, 'fs');
+      const img = this.add.image(W / 2, H, 'fs');
       const scale = (H * 0.7) / img.height;
-      img.setScale(scale);
+      img.setScale(scale).setOrigin(0.5, 1);
       this.char = img;
       this.halfW = img.displayWidth / 2;
       this.cursors = this.input.keyboard.createCursorKeys();

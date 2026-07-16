@@ -192,9 +192,9 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete, onC
       this.bgTile = this.add.tileSprite(0, 0, W, H, 'dungeon_bg')
         .setOrigin(0,0).setScrollFactor(0).setTileScale(bgScale, bgScale);
       this.physics.world.setBounds(0, -99999, 9999999, 999999);
-      this.player = this.physics.add.sprite(PLAYER_START, PY - 20, 'rStatic');
+      this.player = this.physics.add.sprite(PLAYER_START, PY - 20 + H * 0.11, 'rStatic');
       const normScale = (H * 0.22) / this.player.height;
-      this.player.setScale(normScale).setCollideWorldBounds(true).setDepth(10);
+      this.player.setScale(normScale).setOrigin(0.5, 1).setCollideWorldBounds(true).setDepth(10);
       this.cameras.main.setBounds(0, 0, 9999999 + W, H);
       this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
       this.cursors = this.input.keyboard.createCursorKeys();

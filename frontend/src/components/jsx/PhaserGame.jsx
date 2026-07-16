@@ -91,10 +91,9 @@ function PhaserGame({ buildings, onNearBuilding, onLeaveBuilding, onActivateBuil
           H * (BOUND_BOTTOM - BOUND_TOP),
         );
 
-        this.player = this.physics.add.sprite(W / 2, H * 0.6, 'exFrontStatic');
-        // 不管哪個角色 sprite，視覺高度固定為螢幕 22%
+        this.player = this.physics.add.sprite(W / 2, H * 0.71, 'exFrontStatic');
         const normScale = (H * 0.22) / this.player.height;
-        this.player.setScale(normScale);
+        this.player.setScale(normScale).setOrigin(0.5, 1);
         this.player.setCollideWorldBounds(true);
 
         this.cursors   = this.input.keyboard.createCursorKeys();

@@ -75,9 +75,9 @@ export default function HomeVillageScene({ account, onBack, onEnterDungeon }) {
       startSp.setOrigin(0.5, 1).setScale((260 / 880) * SR);
 
       this.physics.world.setBounds(DOOR_X + 80, -99999, 9999999, 999999);
-      player = this.physics.add.sprite(DOOR_X + 200, GROUND_Y + 5 * SR, 'rStatic');
+      player = this.physics.add.sprite(DOOR_X + 200, GROUND_Y + 5 * SR + H * 0.11, 'rStatic');
       const normScale = (H * 0.22) / player.height;
-      player.setScale(normScale).setCollideWorldBounds(true).setDepth(10);
+      player.setScale(normScale).setOrigin(0.5, 1).setCollideWorldBounds(true).setDepth(10);
 
       this.cameras.main.setBounds(0, 0, 9999999 + W, H);
       this.cameras.main.startFollow(player, true, 0.12, 0.12);

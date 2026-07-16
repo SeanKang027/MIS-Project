@@ -168,11 +168,9 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
 
       if (!isTeacher) {
         this.physics.world.setBounds(DOOR_X + 80, -99999, WORLD_W, 999999);
-        this.player = this.physics.add.sprite(PLAYER_START_X, GROUND_Y + 5 * SR + 10, 'rightStatic');
+        this.player = this.physics.add.sprite(PLAYER_START_X, GROUND_Y + 5 * SR + 10 + H * 0.11, 'rightStatic');
         const normScale = (H * 0.22) / this.player.height;
-        this.player.setScale(normScale);
-        this.player.setCollideWorldBounds(true);
-        this.player.setDepth(10);
+        this.player.setScale(normScale).setOrigin(0.5, 1).setCollideWorldBounds(true).setDepth(10);
         this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
       }
 
@@ -230,7 +228,7 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
         const scrollX = this.cameras.main.scrollX;
         dungeonsRef.current.forEach((d) => {
           const effectiveX = d.worldX + scrollX * 0.3;
-          const dist = Phaser.Math.Distance.Between(player.x, player.y, effectiveX, GROUND_Y - 10);
+          const dist = Math.abs(player.x - effectiveX);
           if (dist < minDist) { minDist = dist; closest = d; }
         });
         callbackRef.current.onNearPipe?.(closest);

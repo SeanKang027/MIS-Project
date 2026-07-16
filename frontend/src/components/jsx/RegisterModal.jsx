@@ -19,7 +19,7 @@ function RegisterModal({ onSignUpSuccess, onBack }) {
     try {
       // 2. 發送 POST 請求到後端 API (Node.js/Express)
       const response = await axios.post(`${API_BASE}/api/register`, {
-        account: account,
+        account: account.trim().toLowerCase(),
         password: password,
         role: role
       });
@@ -59,10 +59,12 @@ function RegisterModal({ onSignUpSuccess, onBack }) {
       <div className="login-inputs">
         <div className="input-row">
           <label>ID</label>
-          <input 
-            type="text" 
-            placeholder="New ID..." 
-            onChange={(e) => setAccount(e.target.value)} 
+          <input
+            type="text"
+            placeholder="New ID..."
+            onChange={(e) => setAccount(e.target.value)}
+            autoCapitalize="none"
+            autoCorrect="off"
           />
         </div>
         <div className="input-row">

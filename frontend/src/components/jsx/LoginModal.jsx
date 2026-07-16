@@ -10,7 +10,7 @@ function LoginModal({ onConfirm, onBack }) {
   const handleConfirm = async () => {
     if (!account || !password) return alert("請填寫完整資訊");
     try {
-      const response = await axios.post(`${API_BASE}/api/login`, { account, password });
+      const response = await axios.post(`${API_BASE}/api/login`, { account: account.trim().toLowerCase(), password });
       if (response.data.success) {
         onConfirm({ account: response.data.account, role: response.data.role, password });
       }
@@ -30,6 +30,8 @@ function LoginModal({ onConfirm, onBack }) {
             value={account}
             onChange={(e) => setAccount(e.target.value)}
             placeholder="Enter ID..."
+            autoCapitalize="none"
+            autoCorrect="off"
           />
         </div>
         <div className="input-row">

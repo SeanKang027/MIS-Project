@@ -95,10 +95,11 @@ app.use('/api/generate', require('./routes/generate'));
 app.post('/api/register', async (req, res) => {
   try {
     const { account, password, role } = req.body;
+    const normalizedAccount = account.trim().toLowerCase();
     const roleInt = role === 'teacher' ? 2 : 1;
 
     const existing = await db.query(
-      'SELECT user_id FROM public.users WHERE user_name = $1', [account]
+      'SELECT user_id FROM public.users WHERE LOWER(user_name) = $1', [normalizedAccount]
     );
     if (existing.rows.length > 0) {
       return res.status(400).json({ success: false, message: '帳號已存在' });
@@ -107,7 +108,7 @@ app.post('/api/register', async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
     await db.query(
       'INSERT INTO public.users (user_name, role, password_hash) VALUES ($1, $2, $3)',
-      [account, roleInt, hashedPassword]
+      [normalizedAccount, roleInt, hashedPassword]
     );
     res.json({ success: true, message: '註冊成功' });
   } catch (err) {
@@ -121,7 +122,7 @@ app.post('/api/login', async (req, res) => {
     const { account, password } = req.body;
 
     const result = await db.query(
-      'SELECT * FROM public.users WHERE user_name = $1', [account]
+      'SELECT * FROM public.users WHERE LOWER(user_name) = LOWER($1)', [account.trim()]
     );
     if (result.rows.length === 0) {
       return res.status(401).json({ success: false, message: '帳號不存在' });

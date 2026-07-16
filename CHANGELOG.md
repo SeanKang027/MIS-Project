@@ -1,5 +1,50 @@
 # CHANGELOG
 
+## [2026-07-16] — 區域網路多人連線、角色腳底定位、精靈圖統一、商店調整
+
+---
+
+### 新功能
+
+#### 區域網路（LAN）多人連線支援
+- 新增 `start.ps1` 一鍵啟動腳本：自動偵測本機 LAN IP，分別在兩個 PowerShell 視窗啟動後端與前端
+- 新增 `frontend/src/config.js`：`API_BASE` 集中管理後端 URL，`VITE_API_URL` 環境變數控制；未設定時自動 fallback 到 `localhost:5001`
+- Vite `server.host: true`，讓同 Wi-Fi 其他裝置可連線
+- Socket.io CORS 改用 `origin: true`（反射任意 origin），支援教室多機環境
+- 所有前端 hardcode `http://localhost:5001` 改為 `API_BASE`（19 個元件）
+
+---
+
+### 調整
+
+#### 角色精靈圖腳底定位
+- 所有 Phaser 場景（`PhaserGame`、`DungeonScene`、`InfiniteVillageScene`、`HomeVillageScene`、`ShopScene` CharacterPreview）的玩家精靈圖改用 `setOrigin(0.5, 1)`（腳底為錨點）
+- Y 座標補償 `+ H * 0.11`，維持視覺位置不變
+- `InfiniteVillageScene` 近身偵測改為純 X 軸距離（`Math.abs(player.x - effectiveX)`），避免腳底 Y 值升高後觸發範圍縮小
+
+#### 精靈圖畫布統一
+- player2–player9 全部裁切成 900×1500 統一畫布，人物內容底部對齊（8px 邊距）
+- 透明背景保留（`Format32bppArgb`），消除裁切後黑底問題
+- 所有角色在任何場景顯示高度一致（`normScale = H × 0.22 / 1500`），切換角色時腳踩同一水平線
+
+#### 專案架構整理
+- 前端資料夾由 `qbit-frontend-tsaichi/` 改名為 `frontend/`（對稱 `server/`）
+- 背景圖統一命名格式：`bg_{scene}_{variant}.png`（如 `bg_hub_day.png`、`bg_village_map_night.png`）
+- 角色精靈圖統一命名格式：`{direction}_{static|moving}.png`（player1/7/8/9 共 32 個檔案）
+
+#### 商店調整
+- 移除「村莊背景」選購區：`InfiniteVillageScene` 已改用固定視差層，舊選項對村莊場景無效
+- 背景頁籤僅保留「大廳背景」；相關定價、免費項目、教師免費鍵亦同步清除
+
+---
+
+### Bug 修正
+
+- **帳號大小寫**：行動裝置自動首字大寫導致登入失敗，後端比對改為 `LOWER(account)`
+- **start.ps1 解析錯誤**：PowerShell 5.1 不支援 `&&`；改以 `-Command` 字串包裝命令，並優先選 Wi-Fi 網卡、排除 Hamachi/VirtualBox 虛擬 IP
+
+---
+
 ## [2026-07-05] — 教師端新手教學、UI 一致性重整、資產命名統一、CSS Token 系統
 
 ---

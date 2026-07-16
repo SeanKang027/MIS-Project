@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import * as Phaser from 'phaser';
 import { CHARACTER_SETS, lsCharKey, DEFAULT_CHAR } from '../../utils/characterSprites.js';
-import { HUB_BACKGROUNDS, VILLAGE_BACKGROUNDS, lsHubBgKey, lsVillageBgKey, getHubBg } from '../../utils/backgroundSprites.js';
+import { HUB_BACKGROUNDS, lsHubBgKey, getHubBg } from '../../utils/backgroundSprites.js';
 
 import { API_BASE } from '../../config.js';
 const API = API_BASE;
@@ -27,7 +27,6 @@ const AVATAR_COLORS = [
 const FREE_ITEM_KEYS = new Set([
   'char:player1',
   'hub:default',
-  'village:default',
   'color:#7aabcc',
   'color:#9b8fd4',
   'color:#5aaa7e',
@@ -38,8 +37,6 @@ const ITEM_PRICES = {
   // Hub 背景
   'hub:night':   80,
   'hub:sunset':  80,
-  // Village 背景
-  'village:night': 80,
   // 角色
   'char:player2_knight':      150,
   'char:player3_studentGirl': 150,
@@ -302,10 +299,9 @@ function Section({ title, items, itemType, equippedId, coins, ownedItems, onEqui
 export default function ShopScene({ isTeacher, onBack, account, coins = 0, ownedItems = [], onCoinsChange, onOwnItem }) {
   const [tab, setTab] = useState('bg');
 
-  const [equippedHubBg,     setEquippedHubBg]     = useState(() => localStorage.getItem(lsHubBgKey(account)) || 'default');
-  const [shopBgEntry,       setShopBgEntry]       = useState(() => getHubBg(account));
-  const [equippedVillageBg, setEquippedVillageBg] = useState(() => localStorage.getItem(lsVillageBgKey(account)) || 'default');
-  const [equippedChar,      setEquippedChar]      = useState(() => localStorage.getItem(lsCharKey(account))         || DEFAULT_CHAR);
+  const [equippedHubBg, setEquippedHubBg] = useState(() => localStorage.getItem(lsHubBgKey(account)) || 'default');
+  const [shopBgEntry,   setShopBgEntry]   = useState(() => getHubBg(account));
+  const [equippedChar,  setEquippedChar]  = useState(() => localStorage.getItem(lsCharKey(account)) || DEFAULT_CHAR);
   const [equippedColor,     setEquippedColor]     = useState(() => localStorage.getItem(LS_AVATAR_COLOR) || DEFAULT_AVATAR_COLOR);
   const [hoverColor,        setHoverColor]        = useState(null);
 
@@ -325,8 +321,7 @@ export default function ShopScene({ isTeacher, onBack, account, coins = 0, owned
     localStorage.setItem(lsHubBgKey(account), id);
     setShopBgEntry(HUB_BACKGROUNDS[id] || HUB_BACKGROUNDS.default);
   };
-  const equipVillageBg = (id) => { setEquippedVillageBg(id); localStorage.setItem(lsVillageBgKey(account), id); };
-  const equipChar  = (id) => { setEquippedChar(id);  localStorage.setItem(lsCharKey(account),         id); };
+  const equipChar = (id) => { setEquippedChar(id); localStorage.setItem(lsCharKey(account), id); };
   const equipColor = (id) => { setEquippedColor(id); localStorage.setItem(LS_AVATAR_COLOR, id); };
 
   // ── 購買 helper ───────────────────────────────────────
@@ -353,17 +348,11 @@ export default function ShopScene({ isTeacher, onBack, account, coins = 0, owned
   };
 
   // ── 物品清單 ───────────────────────────────────────────
-  const hubBgItems     = Object.entries(HUB_BACKGROUNDS).map(([id, v])     => ({ id, ...v }));
-  const villageBgItems = Object.entries(VILLAGE_BACKGROUNDS).map(([id, v]) => ({ id, ...v }));
-  const charItems      = Object.entries(CHARACTER_SETS).map(([id, v])      => ({ id, name: v.name, preview: v.preview, isChar: true }));
+  const hubBgItems = Object.entries(HUB_BACKGROUNDS).map(([id, v]) => ({ id, ...v }));
+  const charItems  = Object.entries(CHARACTER_SETS).map(([id, v]) => ({ id, name: v.name, preview: v.preview, isChar: true }));
 
-  // 教師端所有背景視同免費
-  const teacherBgKeys = isTeacher
-    ? [
-        ...hubBgItems.map(i => itemKey('hub', i.id)),
-        ...villageBgItems.map(i => itemKey('village', i.id)),
-      ]
-    : [];
+  // 教師端所有大廳背景視同免費
+  const teacherBgKeys = isTeacher ? hubBgItems.map(i => itemKey('hub', i.id)) : [];
   const effectiveOwnedItems = [...ownedItems, ...teacherBgKeys];
 
   const glassPanel = {
@@ -449,18 +438,11 @@ export default function ShopScene({ isTeacher, onBack, account, coins = 0, owned
           <div style={{ flex: 1, overflowY: 'auto', padding: '28px 28px' }}>
 
             {tab === 'bg' && (
-              <>
-                <Section
-                  title="大廳背景" items={hubBgItems} itemType="hub"
-                  equippedId={equippedHubBg} coins={coins} ownedItems={effectiveOwnedItems}
-                  onEquip={equipHubBg} onBuy={handleBuy} buyingId={buyingId}
-                />
-                <Section
-                  title="村莊背景" items={villageBgItems} itemType="village"
-                  equippedId={equippedVillageBg} coins={coins} ownedItems={effectiveOwnedItems}
-                  onEquip={equipVillageBg} onBuy={handleBuy} buyingId={buyingId}
-                />
-              </>
+              <Section
+                title="大廳背景" items={hubBgItems} itemType="hub"
+                equippedId={equippedHubBg} coins={coins} ownedItems={effectiveOwnedItems}
+                onEquip={equipHubBg} onBuy={handleBuy} buyingId={buyingId}
+              />
             )}
 
             {tab === 'char' && !isTeacher && (

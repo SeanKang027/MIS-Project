@@ -1,7 +1,9 @@
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
-# Detect LAN IP (exclude loopback 127.x and APIPA 169.x)
-$lanIP = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notmatch '^(127\.|169\.)' } | Select-Object -First 1).IPAddress
+# Detect real LAN IP: prefer Wi-Fi/Ethernet, exclude Hamachi (25.x), APIPA (169.x), VirtualBox (192.168.56.x)
+$candidateIPs = Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notmatch '^(127\.|169\.|25\.)' -and $_.IPAddress -notmatch '^192\.168\.56\.' }
+$lanIP = ($candidateIPs | Where-Object { $_.InterfaceAlias -match 'Wi-Fi|WiFi|WLAN|Wireless' } | Select-Object -First 1).IPAddress
+if (-not $lanIP) { $lanIP = ($candidateIPs | Select-Object -First 1).IPAddress }
 if (-not $lanIP) { $lanIP = 'localhost' }
 
 $apiUrl = "http://${lanIP}:5001"

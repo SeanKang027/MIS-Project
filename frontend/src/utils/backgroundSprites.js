@@ -2,7 +2,8 @@ import bg2Default from '../assets/backgrounds/bg_hub_day.png';
 import bg2Night    from '../assets/backgrounds/bg_hub_night.png';
 import bg2Sunset   from '../assets/backgrounds/bg_hub_sunset.png';
 import bgVillage1  from '../assets/backgrounds/bg_village_map_day.png';
-import bgVillage1Night from '../assets/backgrounds/bg_village_map_night.png';
+import bgLayer1Day  from '../assets/backgrounds/bg_village_layer1.png';
+import bgLayer1Dusk from '../assets/backgrounds/bg_village_layer1_dusk.png';
 import bgTest      from '../assets/backgrounds/bg_hub_pixel.mp4';
 
 export const HUB_BACKGROUNDS = {
@@ -12,9 +13,11 @@ export const HUB_BACKGROUNDS = {
   test:    { src: bgTest,     name: '測試背景',      preview: null, isVideo: true },
 };
 
+// src: HomeVillageScene 用的全景背景圖
+// layer1: InfiniteVillageScene 視差最遠層（天空）
 export const VILLAGE_BACKGROUNDS = {
-  default: { src: bgVillage1,      name: '白天（預設）', preview: bgVillage1      },
-  night:   { src: bgVillage1Night, name: '夜晚',         preview: bgVillage1Night },
+  default: { src: bgVillage1, layer1: bgLayer1Day,  name: '白天（預設）', preview: bgVillage1   },
+  dusk:    { src: bgVillage1, layer1: bgLayer1Dusk, name: '黃昏',         preview: bgLayer1Dusk },
 };
 
 export const LS_HUB_BG     = 'qbit_equip_bg_hub';     // legacy fallback key

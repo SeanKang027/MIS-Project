@@ -16,6 +16,7 @@ import redPipe1Img  from '../../assets/pipe/redPipe1.png';
 import redPipe2Img  from '../../assets/pipe/redPipe2.png';
 
 import { getCharSprites } from '../../utils/characterSprites.js';
+import { getVillageBg } from '../../utils/backgroundSprites.js';
 
 // ── 調整區 ──────────────────────────────────────────────
 const PLAYER_SPEED   = 300;
@@ -282,7 +283,7 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
       {/* 4 層視差背景：layer 1 最遠最慢，layer 4 最近最快 */}
-      {[bgLayer1, bgLayer2, bgLayer3, bgLayer4].map((src, i) => (
+      {[getVillageBg(account).layer1 || bgLayer1, bgLayer2, bgLayer3, bgLayer4].map((src, i) => (
         <div
           key={i}
           ref={el => { parallaxRefs.current[i] = el; }}

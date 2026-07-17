@@ -1,5 +1,134 @@
 # CHANGELOG
 
+## [2026-07-17] — 村莊夜晚背景、教學進度改存後端、題目編輯功能
+
+---
+
+### 新功能
+
+#### 村莊夜晚背景
+- `VILLAGE_BACKGROUNDS` 新增 `night` 變體（四層視差圖 + 商店預覽圖），寫法比照既有的 `dusk`
+- `InfiniteVillageScene`、`HomeVillageScene` 皆已用 `getVillageBg(account)` 通用讀取，無需個別改動即可套用
+- 商店「村莊背景」新增可購買項目：夜晚 80 金幣
+
+#### 題目編輯（EditQuestions）
+- 新增 `EditQuestions.jsx` 頁面，教師可編輯已產生的題組內容
+- 新增後端路由 `PUT /api/quiz/sets/:setId`，更新題目後寫回 `question` 表 `detail` 欄位
+
+---
+
+### 調整
+
+#### 背景圖資產整理
+- `frontend/src/assets/backgrounds/` 依場景拆成 `hub/`、`village/` 子資料夾
+
+#### CreateDungeon 建立成功提示
+- 送出後顯示「建立成功」提示動畫，1.8 秒後自動返回地圖，取代原本直接跳轉
+
+---
+
+### Bug 修正
+
+#### 教師新手教學重開伺服器後重複跳出
+- **根本原因**：6 處教師端新手教學（村莊、村莊彈窗、Hub、建立地下城、Kahoot 主持、Infinite Village）的「看過了」狀態原本只存在瀏覽器 `localStorage`
+- **修正**：新增資料表 `user_tutorial_seen`（綁帳號），新增 `GET /api/tutorial-status`、`POST /api/tutorial-seen`；6 處教學元件改為呼叫後端記錄，不再依賴瀏覽器儲存
+
+#### 村莊全景背景圖片遺失
+- `backgroundSprites.js` 引用的 `bg_village_map_day.png` 已被刪除但 import 未同步移除，導致建置失敗；改指向現存的 `bg_village.png`
+
+---
+
+## [2026-07-16] — 區域網路多人連線、角色腳底定位、精靈圖統一、商店調整
+
+---
+
+### 新功能
+
+#### 區域網路（LAN）多人連線支援
+- 新增 `start.ps1` 一鍵啟動腳本：自動偵測本機 LAN IP，分別在兩個 PowerShell 視窗啟動後端與前端
+- 新增 `frontend/src/config.js`：`API_BASE` 集中管理後端 URL，`VITE_API_URL` 環境變數控制；未設定時自動 fallback 到 `localhost:5001`
+- Vite `server.host: true`，讓同 Wi-Fi 其他裝置可連線
+- Socket.io CORS 改用 `origin: true`（反射任意 origin），支援教室多機環境
+- 所有前端 hardcode `http://localhost:5001` 改為 `API_BASE`（19 個元件）
+
+---
+
+### 調整
+
+#### 角色精靈圖腳底定位
+- 所有 Phaser 場景（`PhaserGame`、`DungeonScene`、`InfiniteVillageScene`、`HomeVillageScene`、`ShopScene` CharacterPreview）的玩家精靈圖改用 `setOrigin(0.5, 1)`（腳底為錨點）
+- Y 座標補償 `+ H * 0.11`，維持視覺位置不變
+- `InfiniteVillageScene` 近身偵測改為純 X 軸距離（`Math.abs(player.x - effectiveX)`），避免腳底 Y 值升高後觸發範圍縮小
+
+#### 精靈圖畫布統一
+- player2–player9 全部裁切成 900×1500 統一畫布，人物內容底部對齊（8px 邊距）
+- 透明背景保留（`Format32bppArgb`），消除裁切後黑底問題
+- 所有角色在任何場景顯示高度一致（`normScale = H × 0.22 / 1500`），切換角色時腳踩同一水平線
+
+#### 專案架構整理
+- 前端資料夾由 `qbit-frontend-tsaichi/` 改名為 `frontend/`（對稱 `server/`）
+- 背景圖統一命名格式：`bg_{scene}_{variant}.png`（如 `bg_hub_day.png`、`bg_village_map_night.png`）
+- 角色精靈圖統一命名格式：`{direction}_{static|moving}.png`（player1/7/8/9 共 32 個檔案）
+
+#### 商店調整
+- 移除「村莊背景」選購區：`InfiniteVillageScene` 已改用固定視差層，舊選項對村莊場景無效
+- 背景頁籤僅保留「大廳背景」；相關定價、免費項目、教師免費鍵亦同步清除
+
+---
+
+### Bug 修正
+
+- **帳號大小寫**：行動裝置自動首字大寫導致登入失敗，後端比對改為 `LOWER(account)`
+- **start.ps1 解析錯誤**：PowerShell 5.1 不支援 `&&`；改以 `-Command` 字串包裝命令，並優先選 Wi-Fi 網卡、排除 Hamachi/VirtualBox 虛擬 IP
+
+---
+
+## [2026-07-05] — 教師端新手教學、UI 一致性重整、資產命名統一、CSS Token 系統
+
+---
+
+### 新功能
+
+#### 教師端新手教學系統（TutorialCoach）
+- 新增 `TutorialCoach.jsx` 可重用教學引擎：支援 spotlight 聚光燈模式（box-shadow 鏤空法）與置中 modal 模式
+- 新增 `HelpButton.jsx`（`?` 浮動按鈕）供教師隨時重播教學
+- 教學觸發條件：首次登入自動啟動，完成後寫入 `localStorage`（`tutorialDone_{scope}_{account}`），同帳號不再重複觸發
+- 覆蓋場景：`TeacherGameHub`（5 步）、`TeacherVillageScene`（6 步）、`CreateDungeon`（4 步）、`TeacherVillageModal`（1 步）、`InfiniteVillageScene`（1 步）、`Kahoot/TeacherPage`（1 步）
+
+#### 固定設計解析度（1280×720 CSS Transform 縮放）
+- 新增 `.game-viewport` 容器，固定 1280×720px，以 `transform: scale(var(--game-scale))` 自動縮放至任意視窗大小
+- `position: fixed` 覆蓋層全部改為 `position: absolute; inset: 0`，解決 CSS transform 內 fixed 定位失效問題
+
+---
+
+### 調整
+
+#### CSS 設計 Token 系統
+- `App.css :root` 新增 z-index 分層變數（`--z-hud: 1000`、`--z-modal: 2000`、`--z-modal-top: 2100`、`--z-tutorial: 2500`、`--z-tutorial-modal: 3000`）及補充色彩變數
+- `SettingsModal.css` z-index: 9999 → `var(--z-modal)`（消除異常高優先層）
+- `GameHub.css`、`RetroModal.css`、`EnterVillageModal.css`、`QuestionDetailModal.css`、`TutorialCoach.css`、`HelpButton.css` 中的硬編碼顏色（`#FFD700`、`#ffcc00`）改為 `var(--primary-yellow)`
+- 上述檔案中的硬編碼字型（`'Cubic 11'`、`'Courier New'`、`'Press Start 2P'`）改為 `var(--pixel-font)`
+
+#### 資產命名統一
+- 修正 Kahoot 資料夾拼字錯誤：`GrayBotton.png` → `GrayButton.png`、`YelloOption.png` → `YellowOption.png`
+- 村莊建築資產去除無意義數字前綴：`3_door.PNG` → `village_door.png`、`3_exit.PNG` → `village_exit.png`、`3_memory.PNG` → `village_memory.png`、`3_notify.PNG` → `village_notice.png`、`3_student.PNG` → `village_student.png`
+- 教師功能建築資產統一命名：`4_analysis.PNG` → `teacher_analysis.png`、`4_generate.PNG` → `teacher_generate.png`、`4_publish.PNG` → `teacher_publish.png`、`4_student.PNG` → `teacher_students.png`
+- Hub 入口塔命名修正：`enter.png` → `hub_tower.png`（語意更明確）
+- 修正異常檔名：`backgroundVillage1_night'.png`（多餘單引號）→ `backgroundVillage1_night.png`
+
+#### 組件命名統一
+- `GameHubTeacher.jsx` → `TeacherGameHub.jsx`，函數名改為 `TeacherGameHub`，與 `TeacherVillageScene`、`TeacherVillageModal`、`TeacherPage` 統一使用 Teacher 前綴
+- `App.jsx` import 同步更新
+
+#### 程式碼整合
+- 新增 `src/utils/hubConfig.js`，export `HUB_BUILDING_POSITIONS`（4 個建築物的 left/top/width）
+- `GameHub.jsx` 與 `TeacherGameHub.jsx` 的 `buildings` 陣列改以 spread 引入共用位置，消除重複維護兩份相同座標的問題
+
+#### 背景圖片升級
+- 三個背景圖轉換為 1280×720 PNG（`background1/2/3.png`），替換原始 JPEG，消除壓縮模糊
+
+---
+
 ## [2026-05-09] — 後端整合、學生管理、公告系統、RWD 修正、戶外地圖補強、彈窗樣式統一、Kahoot 強化
 
 ---

@@ -9,7 +9,10 @@ const jwt = require('jsonwebtoken');
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
-  cors: { origin: /^http:\/\/localhost:\d+$/, methods: ['GET', 'POST'] },
+  cors: {
+    origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : true,
+    methods: ['GET', 'POST'],
+  },
 });
 
 app.use(cors());
@@ -75,6 +78,13 @@ db.query(`
     bought_at    TIMESTAMPTZ  DEFAULT NOW(),
     PRIMARY KEY  (user_account, item_id, item_type)
   );
+
+  CREATE TABLE IF NOT EXISTS public.user_tutorial_seen (
+    user_account VARCHAR(50) NOT NULL,
+    tutorial_key VARCHAR(30) NOT NULL,
+    seen_at      TIMESTAMPTZ DEFAULT NOW(),
+    PRIMARY KEY  (user_account, tutorial_key)
+  );
 `)
   .then(() => console.log('✅ DB 連線成功，資料表已就緒'))
   .catch(err => console.error('❌ DB 初始化失敗:', err.message));
@@ -92,10 +102,11 @@ app.use('/api/generate', require('./routes/generate'));
 app.post('/api/register', async (req, res) => {
   try {
     const { account, password, role } = req.body;
+    const normalizedAccount = account.trim().toLowerCase();
     const roleInt = role === 'teacher' ? 2 : 1;
 
     const existing = await db.query(
-      'SELECT user_id FROM public.users WHERE user_name = $1', [account]
+      'SELECT user_id FROM public.users WHERE LOWER(user_name) = $1', [normalizedAccount]
     );
     if (existing.rows.length > 0) {
       return res.status(400).json({ success: false, message: '帳號已存在' });
@@ -104,7 +115,7 @@ app.post('/api/register', async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
     await db.query(
       'INSERT INTO public.users (user_name, role, password_hash) VALUES ($1, $2, $3)',
-      [account, roleInt, hashedPassword]
+      [normalizedAccount, roleInt, hashedPassword]
     );
     res.json({ success: true, message: '註冊成功' });
   } catch (err) {
@@ -118,7 +129,7 @@ app.post('/api/login', async (req, res) => {
     const { account, password } = req.body;
 
     const result = await db.query(
-      'SELECT * FROM public.users WHERE user_name = $1', [account]
+      'SELECT * FROM public.users WHERE LOWER(user_name) = LOWER($1)', [account.trim()]
     );
     if (result.rows.length === 0) {
       return res.status(401).json({ success: false, message: '帳號不存在' });
@@ -891,6 +902,40 @@ app.post('/api/shop/buy', async (req, res) => {
     res.json({ success: true, coins: newRes.rows[0].coins });
   } catch (err) {
     console.error('[POST /api/shop/buy]', err.message);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ── 新手教學：是否已看過（綁帳號，不受瀏覽器/裝置影響）───────────
+app.get('/api/tutorial-status', async (req, res) => {
+  try {
+    const { account, key } = req.query;
+    if (!account || !key) return res.status(400).json({ success: false, message: '參數不完整' });
+
+    const { rows } = await db.query(
+      'SELECT 1 FROM public.user_tutorial_seen WHERE user_account = $1 AND tutorial_key = $2',
+      [account, key]
+    );
+    res.json({ success: true, seen: rows.length > 0 });
+  } catch (err) {
+    console.error('[GET /api/tutorial-status]', err.message);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+app.post('/api/tutorial-seen', async (req, res) => {
+  try {
+    const { account, key } = req.body;
+    if (!account || !key) return res.status(400).json({ success: false, message: '參數不完整' });
+
+    await db.query(
+      `INSERT INTO public.user_tutorial_seen (user_account, tutorial_key)
+       VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+      [account, key]
+    );
+    res.json({ success: true });
+  } catch (err) {
+    console.error('[POST /api/tutorial-seen]', err.message);
     res.status(500).json({ success: false, message: err.message });
   }
 });

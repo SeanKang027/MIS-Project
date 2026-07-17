@@ -22,6 +22,7 @@ import CreateHomeDungeon  from './components/jsx/CreateHomeDungeon.jsx';
 import JoinPage        from './components/jsx/Kahoot/JoinPage.jsx';
 import KahootAnswerPage from './components/jsx/Kahoot/KahootAnswerPage.jsx';
 import TeacherPage     from './components/jsx/Kahoot/TeacherPage.jsx';
+import EditQuestions   from './components/jsx/EditQuestions.jsx';
 import ShopScene       from './components/jsx/ShopScene.jsx';
 
 import { API_BASE } from './config.js';
@@ -154,12 +155,15 @@ function App() {
           village={activeVillage}
           dungeons={dungeons}
           isTeacher={userRole === 'teacher'}
+          hideNav={scene === 'KAHOOT_TEACHER'}
           onBack={() => setScene(userRole === 'teacher' ? 'TEACHER_VILLAGE' : 'VILLAGE')}
           onEnterDungeon={(dungeon) => {
             setActiveDungeon(dungeon);
             setDungeonReturn('INFINITE_VILLAGE');
-            if (dungeon.type === 'BOSS') {
-              setScene(userRole === 'teacher' ? 'KAHOOT_TEACHER' : 'KAHOOT_JOIN');
+            if (userRole === 'teacher') {
+              setScene('EDIT_DUNGEON');
+            } else if (dungeon.type === 'BOSS') {
+              setScene('KAHOOT_JOIN');
             } else {
               setScene('DUNGEON');
             }
@@ -254,6 +258,15 @@ function App() {
           myNickname={kahootNickname}
           onBack={() => setScene('INFINITE_VILLAGE')}
           onCoinsChange={handleCoinsChange}
+        />
+      )}
+
+      {/* 教師編輯題目 */}
+      {scene === 'EDIT_DUNGEON' && activeDungeon && (
+        <EditQuestions
+          dungeon={activeDungeon}
+          onBack={() => setScene('INFINITE_VILLAGE')}
+          onStartKahoot={() => setScene('KAHOOT_TEACHER')}
         />
       )}
 

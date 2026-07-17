@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import SettingsModal from './SettingsModal.jsx';
 import NoticeModal from './NoticeModal.jsx';
 import TeacherVillageModal from './TeacherVillageModal.jsx';
@@ -9,6 +9,7 @@ import '../css/GameHub.css';
 // 引入與學生端相同的素材
 import { getHubBg } from '../../utils/backgroundSprites.js';
 import { HUB_BUILDING_POSITIONS } from '../../utils/hubConfig.js';
+import { checkTutorialSeen, markTutorialSeen } from '../../utils/tutorialSeen.js';
 import { getCharSprites, CHARACTER_SETS } from '../../utils/characterSprites.js';
 import { LS_AVATAR_COLOR, DEFAULT_AVATAR_COLOR } from './ShopScene.jsx';
 import logoutImg from '../../assets/logout.png';
@@ -25,14 +26,20 @@ function TeacherGameHub({ account, password, equippedChar, onLogout, onRename, o
   const [showVillageModal, setShowVillageModal] = useState(false);
   const [hoveredBuilding,  setHoveredBuilding]  = useState(null);
 
-  // ── 新手教學 ──────────────────────────────────────────────
-  const [showTutorial, setShowTutorial] = useState(
-    () => !!account && !localStorage.getItem(`tutorialDone_hub_${account}`)
-  );
+  // ── 新手教學（看過了狀態綁帳號存後端，不受瀏覽器/伺服器重開影響）───
+  const [showTutorial, setShowTutorial] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
 
+  useEffect(() => {
+    let cancelled = false;
+    checkTutorialSeen(account, 'hub').then(seen => {
+      if (!cancelled && !seen) setShowTutorial(true);
+    });
+    return () => { cancelled = true; };
+  }, [account]);
+
   const finishHubTutorial = () => {
-    if (account) localStorage.setItem(`tutorialDone_hub_${account}`, '1');
+    markTutorialSeen(account, 'hub');
     setShowTutorial(false);
   };
 

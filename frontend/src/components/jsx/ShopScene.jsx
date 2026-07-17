@@ -39,7 +39,8 @@ const ITEM_PRICES = {
   'hub:night':   80,
   'hub:sunset':  80,
   // 村莊背景
-  'village:dusk': 80,
+  'village:dusk':  80,
+  'village:night': 80,
   // 角色
   'char:player2_knight':      150,
   'char:player3_studentGirl': 150,

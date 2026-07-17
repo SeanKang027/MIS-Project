@@ -171,7 +171,7 @@
   left: 18%;
   top: 50%;
   transform: translateY(-50%);
-  width: clamp(100px, 14vw, 220px);
+  width: 14%;
   z-index: 20;
   pointer-events: none;
 }
@@ -209,7 +209,7 @@
 }
 
 .teacher-hp-track {
-  width: clamp(160px, 18vw, 280px);
+  width: 18%;
   height: clamp(12px, 1.4vh, 20px);
   background: #2a0000;
   border: 3px solid #111;
@@ -320,7 +320,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: clamp(200px, 22vw, 340px);
+  width: 22%;
   flex-shrink: 0;
 }
 
@@ -400,7 +400,7 @@
   letter-spacing: 2px;
 }
 
-.teacher-bars { width: clamp(240px, 31vw, 480px); display: flex; flex-direction: column; gap: 8px; }
+.teacher-bars { width: 31%; display: flex; flex-direction: column; gap: 8px; }
 
 .teacher-bar-row { display: flex; align-items: center; gap: 8px; }
 
@@ -486,7 +486,7 @@
   border: none;
   padding: 0;
   cursor: pointer;
-  width: 180px;
+  width: 14%;
   transition: transform 0.1s ease, filter 0.1s ease;
 }
 

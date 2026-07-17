@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import '../css/VillageScene.css';
 import StudentListModal from './StudentListModal.jsx';
 import SendNoticeModal from './SendNoticeModal.jsx';
 import AnalysisModal from './AnalysisModal.jsx';
 import TutorialCoach from './TutorialCoach.jsx';
 import HelpButton from './HelpButton.jsx';
+import { checkTutorialSeen, markTutorialSeen } from '../../utils/tutorialSeen.js';
 
-import background3   from '../../assets/backgrounds/bg_village.png';
+import background3   from '../../assets/backgrounds/village/bg_village.png';
 import doorImg       from '../../assets/village_door.png';
 import analysisImg   from '../../assets/teacher_analysis.png';
 import generateImg   from '../../assets/teacher_generate.png';
@@ -19,14 +20,20 @@ function TeacherVillageScene({ account, village, onBack, onEnterBuilding }) {
   const [showNotice,      setShowNotice]      = useState(false);
   const [showAnalysis,    setShowAnalysis]    = useState(false);
 
-  // ── 新手教學 ──────────────────────────────────────────────
-  const [showTutorial, setShowTutorial] = useState(
-    () => !!account && !localStorage.getItem(`tutorialDone_village_${account}`)
-  );
+  // ── 新手教學（看過了狀態綁帳號存後端，不受瀏覽器/伺服器重開影響）───
+  const [showTutorial, setShowTutorial] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
 
+  useEffect(() => {
+    let cancelled = false;
+    checkTutorialSeen(account, 'village').then(seen => {
+      if (!cancelled && !seen) setShowTutorial(true);
+    });
+    return () => { cancelled = true; };
+  }, [account]);
+
   const finishVillageTutorial = () => {
-    if (account) localStorage.setItem(`tutorialDone_village_${account}`, '1');
+    markTutorialSeen(account, 'village');
     setShowTutorial(false);
   };
 

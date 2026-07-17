@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import TutorialCoach from './TutorialCoach.jsx';
 import '../css/CreateDungeon.css';
 import { API_BASE } from '../../config.js';
+import { checkTutorialSeen, markTutorialSeen } from '../../utils/tutorialSeen.js';
 
 import bgImg      from '../../assets/upload_background.png';
 import pinkBtnImg from '../../assets/pink_button.png';
@@ -52,15 +53,22 @@ function CreateDungeon({ onBack, onCreateDungeon, villageId, account }) {
   const [selectedFile, setSelectedFile]   = useState(null);
   const [loading, setLoading]             = useState(false);
   const [error, setError]                 = useState('');
+  const [success, setSuccess]             = useState(false);
 
-  // ── 新手教學 ──────────────────────────────────────────────
-  const [showTutorial, setShowTutorial] = useState(
-    () => !!account && !localStorage.getItem(`tutorialDone_createDungeon_${account}`)
-  );
+  // ── 新手教學（看過了狀態綁帳號存後端，不受瀏覽器/伺服器重開影響）───
+  const [showTutorial, setShowTutorial] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
 
+  useEffect(() => {
+    let cancelled = false;
+    checkTutorialSeen(account, 'createDungeon').then(seen => {
+      if (!cancelled && !seen) setShowTutorial(true);
+    });
+    return () => { cancelled = true; };
+  }, [account]);
+
   const finishCreateDungeonTutorial = () => {
-    if (account) localStorage.setItem(`tutorialDone_createDungeon_${account}`, '1');
+    markTutorialSeen(account, 'createDungeon');
     setShowTutorial(false);
   };
 
@@ -118,7 +126,8 @@ function CreateDungeon({ onBack, onCreateDungeon, villageId, account }) {
         body:    JSON.stringify(dungeon),
       });
 
-      onCreateDungeon?.(dungeon);
+      setSuccess(true);
+      setTimeout(() => onCreateDungeon?.(dungeon), 1800);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -207,6 +216,28 @@ function CreateDungeon({ onBack, onCreateDungeon, villageId, account }) {
         {error   && <p className="create-error">{error}</p>}
         {loading && <p className="create-loading">AI 正在出題，請稍候...</p>}
       </div>
+
+      {success && (
+        <div style={{
+          position: 'absolute', inset: 0, zIndex: 300,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          background: 'rgba(0,0,0,0.55)',
+        }}>
+          <div style={{
+            background: 'rgba(39,174,96,0.95)', border: '3px solid #1aac6a',
+            borderRadius: 20, padding: '36px 56px', textAlign: 'center',
+            boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
+          }}>
+            <div style={{ fontSize: 48, marginBottom: 12 }}>✅</div>
+            <p style={{ margin: 0, fontFamily: "'Cubic 11', monospace", fontSize: 22, fontWeight: 'bold', color: '#fff' }}>
+              建立成功！
+            </p>
+            <p style={{ margin: '8px 0 0', fontFamily: 'monospace', fontSize: 13, color: 'rgba(255,255,255,0.8)' }}>
+              即將返回地圖…
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* 5. CREATE 按鈕 */}
       <div

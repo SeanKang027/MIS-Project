@@ -3,6 +3,7 @@ import TutorialCoach from './TutorialCoach.jsx';
 import '../css/EnterVillageModal.css';
 import { useEscToClose } from '../../utils/useEscToClose.js';
 import { API_BASE } from '../../config.js';
+import { checkTutorialSeen, markTutorialSeen } from '../../utils/tutorialSeen.js';
 
 const villageTipSteps = [
   {
@@ -20,12 +21,17 @@ function TeacherVillageModal({ account, onClose, onEnterVillage }) {
   const [selectedId,   setSelectedId]   = useState('');
   const [loading,      setLoading]      = useState(false);
 
-  // ── 新手教學（單步提示）──────────────────────────────────
-  const [showTip, setShowTip] = useState(
-    () => !!account && !localStorage.getItem(`tutorialDone_villageModal_${account}`)
-  );
+  // ── 新手教學（單步提示，看過了狀態綁帳號存後端）─────────────
+  const [showTip, setShowTip] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    checkTutorialSeen(account, 'villageModal').then(seen => {
+      if (!cancelled && !seen) setShowTip(true);
+    });
+    return () => { cancelled = true; };
+  }, [account]);
   const finishVillageTip = () => {
-    if (account) localStorage.setItem(`tutorialDone_villageModal_${account}`, '1');
+    markTutorialSeen(account, 'villageModal');
     setShowTip(false);
   };
 

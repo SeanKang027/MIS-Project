@@ -13,6 +13,7 @@ import YellowOption from '../../../assets/Kahoot/YellowOption.png';
 import GreenOption from '../../../assets/Kahoot/GreenOption.png';
 import MonsterScene from './MonsterScene';
 import GameOverPage from './GameOverPage';
+import { checkTutorialSeen, markTutorialSeen } from '../../../utils/tutorialSeen.js';
 import './TeacherPage.css';
 
 const OPTIONS = [
@@ -88,12 +89,17 @@ function TeacherPage({ setId, onBack, account }) {
   const [gameOver, setGameOver] = useState(null);
   const countdownRef = useRef(null);
 
-  // ── 新手教學（單步提示）──────────────────────────────────
-  const [showTutorialTip, setShowTutorialTip] = useState(
-    () => !!account && !localStorage.getItem(`tutorialDone_kahootHost_${account}`)
-  );
+  // ── 新手教學（單步提示，看過了狀態綁帳號存後端）─────────────
+  const [showTutorialTip, setShowTutorialTip] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    checkTutorialSeen(account, 'kahootHost').then(seen => {
+      if (!cancelled && !seen) setShowTutorialTip(true);
+    });
+    return () => { cancelled = true; };
+  }, [account]);
   const finishKahootHostTip = () => {
-    if (account) localStorage.setItem(`tutorialDone_kahootHost_${account}`, '1');
+    markTutorialSeen(account, 'kahootHost');
     setShowTutorialTip(false);
   };
 
@@ -174,20 +180,6 @@ function TeacherPage({ setId, onBack, account }) {
     return (
       <div className="teacher-page">
         <img src={KahootBackground} alt="background" className="teacher-bg" />
-        {onBack && (
-          <button onClick={() => {
-            if (code) socket.emit('close-room', { code });
-            onBack();
-          }} style={{
-            position: 'absolute', top: 16, left: 16, zIndex: 100,
-            background: 'rgba(255,255,255,0.85)', border: '3px solid #000',
-            boxShadow: '3px 3px 0 #000', padding: '8px 18px',
-            fontFamily: "'Courier New', monospace", fontWeight: 'bold',
-            fontSize: 13, cursor: 'pointer', color: '#000',
-          }}>
-            ← BACK
-          </button>
-        )}
         <div className="teacher-panel">
           <img src={PanelImg} alt="panel" className="teacher-panel-img" />
           <div className="teacher-content">

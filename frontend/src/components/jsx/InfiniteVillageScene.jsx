@@ -4,10 +4,10 @@ import { getViewportSize } from '../../utils/viewportSize';
 import TutorialCoach from './TutorialCoach.jsx';
 import { API_BASE } from '../../config.js';
 
-import bgLayer1 from '../../assets/backgrounds/bg_village_layer1.png';
-import bgLayer2 from '../../assets/backgrounds/bg_village_layer2.png';
-import bgLayer3 from '../../assets/backgrounds/bg_village_layer3.png';
-import bgLayer4 from '../../assets/backgrounds/bg_village_layer4.png';
+import bgLayer1 from '../../assets/backgrounds/village/bg_village_layer1.png';
+import bgLayer2 from '../../assets/backgrounds/village/bg_village_layer2.png';
+import bgLayer3 from '../../assets/backgrounds/village/bg_village_layer3.png';
+import bgLayer4 from '../../assets/backgrounds/village/bg_village_layer4.png';
 import startImg     from '../../assets/start.png';
 import pipe1Img     from '../../assets/pipe/greenPipe1.png';
 import pipe2Img     from '../../assets/pipe/greenPipe2.png';
@@ -17,6 +17,7 @@ import redPipe2Img  from '../../assets/pipe/redPipe2.png';
 
 import { getCharSprites } from '../../utils/characterSprites.js';
 import { getVillageBg } from '../../utils/backgroundSprites.js';
+import { checkTutorialSeen, markTutorialSeen } from '../../utils/tutorialSeen.js';
 
 // ── 調整區 ──────────────────────────────────────────────
 const PLAYER_SPEED   = 300;
@@ -27,26 +28,32 @@ const GROUND_RATIO   = 0.55;
 const PIPE_PROXIMITY = 150;
 // ────────────────────────────────────────────────────────
 
-function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = false, onBack, onEnterDungeon }) {
+function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = false, hideNav = false, onBack, onEnterDungeon }) {
   const containerRef  = useRef(null);
   const gameRef       = useRef(null);
   const callbackRef   = useRef({ onBack, onNearPipe: null, onEnterDungeon });
   const dungeonsRef   = useRef(dungeons);
   // 4 個視差背景 div 的 refs，由 Phaser update loop 更新 backgroundPositionX
   const parallaxRefs  = useRef([null, null, null, null]);
-  // 捲動速率：layer 1 最遠最慢，layer 3 = 1.0 與水管同步，layer 4 最近最快
+  // 捲動速率：layer 1 最遠最慢，layer 3 = 0.7 與水管/起始點同步，layer 4 最近最快
   const PARALLAX_FACTORS = [0.10, 0.3, 0.7, 1.0];
 
   const [nearDungeon,     setNearDungeon]     = useState(null);
   const [menuDungeons,    setMenuDungeons]    = useState([]);
   const [showMenu,        setShowMenu]        = useState(false);
 
-  // ── 新手教學（教師單步提示）──────────────────────────────────
-  const [showTutorialTip, setShowTutorialTip] = useState(
-    () => !!(isTeacher && account) && !localStorage.getItem(`tutorialDone_infiniteVillage_${account}`)
-  );
+  // ── 新手教學（教師單步提示，看過了狀態綁帳號存後端）─────────────
+  const [showTutorialTip, setShowTutorialTip] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    if (!isTeacher) return;
+    checkTutorialSeen(account, 'infiniteVillage').then(seen => {
+      if (!cancelled && !seen) setShowTutorialTip(true);
+    });
+    return () => { cancelled = true; };
+  }, [account, isTeacher]);
   const finishInfiniteVillageTip = () => {
-    if (account) localStorage.setItem(`tutorialDone_infiniteVillage_${account}`, '1');
+    markTutorialSeen(account, 'infiniteVillage');
     setShowTutorialTip(false);
   };
   const infiniteVillageTipSteps = [
@@ -68,9 +75,14 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
       const W     = callbackRef.current.W || getViewportSize().W;
       if (!scene) return;
       if (!isTeacher && callbackRef.current.player) {
-        callbackRef.current.player.setX(Math.max(DOOR_X + 100, worldX - 300));
+        // pipe scrollFactor=0.7: place player so pipe appears at 70% screen, player at 30%
+        // pipe at W*0.7 → scrollX = worldX/0.7 - W; player at W*0.3 → playerX = scrollX + W*0.3 = worldX/0.7 - W*0.7
+        const playerX = Math.max(DOOR_X + 100, worldX / 0.7 - W * 0.7);
+        callbackRef.current.player.setX(playerX);
+        scene.cameras.main.scrollX = Math.max(0, worldX / 0.7 - W);
+      } else {
+        scene.cameras.main.scrollX = Math.max(0, (worldX - W / 2) / 0.7);
       }
-      scene.cameras.main.scrollX = Math.max(0, worldX - W / 2);
     };
   }, [onBack, onEnterDungeon]);
 
@@ -147,8 +159,8 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
       const sprite = this.add.image(d.worldX, GROUND_Y + 80 * SR + 10, d.pipeKey);
       sprite.setOrigin(0.5, 1);
       sprite.setScale(scale * 1.5 * SR);
-      sprite.setScrollFactor(0.7);
       sprite.setDepth(0);
+      sprite.setScrollFactor(0.7);
 
       if (isTeacher) {
         sprite.setInteractive({ useHandCursor: true });
@@ -283,7 +295,9 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
       {/* 4 層視差背景：layer 1 最遠最慢，layer 4 最近最快 */}
-      {[getVillageBg(account).layer1 || bgLayer1, bgLayer2, bgLayer3, bgLayer4].map((src, i) => (
+      {(() => { const vbg = getVillageBg(account); return [
+        vbg.layer1 || bgLayer1, vbg.layer2 || bgLayer2, vbg.layer3 || bgLayer3, vbg.layer4 || bgLayer4,
+      ]; })().map((src, i) => (
         <div
           key={i}
           ref={el => { parallaxRefs.current[i] = el; }}
@@ -302,8 +316,8 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
       {/* Phaser canvas sits between layer3 (zIndex 2) and layer4 (zIndex 4) */}
       <div ref={containerRef} className="phaser-fill" style={{ width: '100%', height: '100%', position: 'relative', zIndex: 3 }} />
 
-      {/* 左上角：EXIT + 地下城選單 */}
-      <div style={{ position: 'absolute', top: 20, left: 20, zIndex: 200, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+      {/* 左上角：EXIT + 地下城選單（Kahoot 進行中隱藏） */}
+      {!hideNav && <div style={{ position: 'absolute', top: 20, left: 20, zIndex: 200, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
         <button onClick={onBack} style={topBtnStyle}>← EXIT</button>
 
         <div style={{ position: 'relative' }}>
@@ -343,7 +357,7 @@ function InfiniteVillageScene({ account, village, dungeons = [], isTeacher = fal
             </div>
           )}
         </div>
-      </div>
+      </div>}
 
       {/* 學生：近身地下城彈出框 */}
       {!isTeacher && nearDungeon && (

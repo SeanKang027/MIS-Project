@@ -14,7 +14,7 @@
 .settings-modal {
   width: 420px;
   background-image: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6)),
-                    url('../../../assets/backgrounds/background1.png');
+                    url('../../../assets/backgrounds/hub/bg_hub_day.png');
   background-size: cover;
   background-position: center;
   border: 4px solid #000;

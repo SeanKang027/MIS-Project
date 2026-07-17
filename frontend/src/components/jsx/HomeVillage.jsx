@@ -3,7 +3,7 @@ import '../css/VillageScene.css';
 import PhaserGame from './PhaserGame.jsx';
 import WrongQuestionsModal from './WrongQuestionsModal.jsx';
 
-import background3  from '../../assets/backgrounds/bg_village.png';
+import background3  from '../../assets/backgrounds/village/bg_village.png';
 import exitImg      from '../../assets/village_exit.png';
 import doorImg      from '../../assets/village_door.png';
 import memoryImg    from '../../assets/village_memory.png';

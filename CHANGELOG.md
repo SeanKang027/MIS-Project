@@ -1,5 +1,43 @@
 # CHANGELOG
 
+## [2026-07-17] — 村莊夜晚背景、教學進度改存後端、題目編輯功能
+
+---
+
+### 新功能
+
+#### 村莊夜晚背景
+- `VILLAGE_BACKGROUNDS` 新增 `night` 變體（四層視差圖 + 商店預覽圖），寫法比照既有的 `dusk`
+- `InfiniteVillageScene`、`HomeVillageScene` 皆已用 `getVillageBg(account)` 通用讀取，無需個別改動即可套用
+- 商店「村莊背景」新增可購買項目：夜晚 80 金幣
+
+#### 題目編輯（EditQuestions）
+- 新增 `EditQuestions.jsx` 頁面，教師可編輯已產生的題組內容
+- 新增後端路由 `PUT /api/quiz/sets/:setId`，更新題目後寫回 `question` 表 `detail` 欄位
+
+---
+
+### 調整
+
+#### 背景圖資產整理
+- `frontend/src/assets/backgrounds/` 依場景拆成 `hub/`、`village/` 子資料夾
+
+#### CreateDungeon 建立成功提示
+- 送出後顯示「建立成功」提示動畫，1.8 秒後自動返回地圖，取代原本直接跳轉
+
+---
+
+### Bug 修正
+
+#### 教師新手教學重開伺服器後重複跳出
+- **根本原因**：6 處教師端新手教學（村莊、村莊彈窗、Hub、建立地下城、Kahoot 主持、Infinite Village）的「看過了」狀態原本只存在瀏覽器 `localStorage`
+- **修正**：新增資料表 `user_tutorial_seen`（綁帳號），新增 `GET /api/tutorial-status`、`POST /api/tutorial-seen`；6 處教學元件改為呼叫後端記錄，不再依賴瀏覽器儲存
+
+#### 村莊全景背景圖片遺失
+- `backgroundSprites.js` 引用的 `bg_village_map_day.png` 已被刪除但 import 未同步移除，導致建置失敗；改指向現存的 `bg_village.png`
+
+---
+
 ## [2026-07-16] — 區域網路多人連線、角色腳底定位、精靈圖統一、商店調整
 
 ---

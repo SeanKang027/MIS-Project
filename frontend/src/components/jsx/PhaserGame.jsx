@@ -5,7 +5,6 @@ import { getViewportSize } from '../../utils/viewportSize';
 import { getCharSprites } from '../../utils/characterSprites.js';
 
 const SPEED        = 220;
-const BASE_SCALE   = 1.4;   // 1440px 設計寬下的角色大小
 const BASE_PROX    = 160;   // 1440px 設計寬下的近距觸發距離
 const DESIGN_W     = 1440;
 
@@ -63,7 +62,6 @@ function PhaserGame({ buildings, onNearBuilding, onLeaveBuilding, onActivateBuil
 
       const { W, H } = getViewportSize();
       const scaleFactor = W / DESIGN_W;
-      const playerScale = BASE_SCALE * scaleFactor;
       const proximity   = BASE_PROX  * scaleFactor;
       const bPositions  = calcBuildingPositions(buildingsSnap, W, H);
 

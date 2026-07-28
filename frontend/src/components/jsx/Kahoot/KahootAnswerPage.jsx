@@ -97,19 +97,17 @@ function KahootAnswerPage({ code, account, myNickname, onBack, onCoinsChange }) 
   const countdownRef = useRef(null);
 
   useEffect(() => {
-    if (timeLeft === 0) {
-      setPhase(prev => prev === 'question' ? 'answered' : prev);
-    }
-  }, [timeLeft]);
-
-  useEffect(() => {
     const start = (seconds) => {
       clearInterval(countdownRef.current);
       setTimeLeft(seconds);
       countdownRef.current = setInterval(() => {
         setTimeLeft(prev => {
-          if (prev <= 1) { clearInterval(countdownRef.current); return 0; }
-          return prev - 1;
+          const next = prev <= 1 ? 0 : prev - 1;
+          if (next === 0) {
+            clearInterval(countdownRef.current);
+            queueMicrotask(() => setPhase(p => p === 'question' ? 'answered' : p));
+          }
+          return next;
         });
       }, 1000);
     };

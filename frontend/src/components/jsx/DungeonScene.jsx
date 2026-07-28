@@ -36,9 +36,9 @@ const BTN_CFG = [
 
 // ── 調整區 ────────────────────────────────────────────────
 const PLAYER_SPEED  = 280;
-const PLAYER_SCALE  = 1.4;
+const PLAYER_SCALE  = 1.5;
 const BG_HEIGHT     = 353;
-const PLAYER_GROUND = 0.65;   // player 高度（往上調小）
+const PLAYER_GROUND = 0.75;   // player 高度（往上調小）
 const MONSTER_GROUND = 0.83;  // 怪物高度（往下調大）
 const PLAYER_START  = 250;
 const MONSTER_START = 900;
@@ -193,7 +193,7 @@ export default function DungeonScene({ dungeon, account, onBack, onComplete, onC
         .setOrigin(0,0).setScrollFactor(0).setTileScale(bgScale, bgScale);
       this.physics.world.setBounds(0, -99999, 9999999, 999999);
       this.player = this.physics.add.sprite(PLAYER_START, PY - 20 + H * 0.11, 'rStatic');
-      const normScale = (H * 0.22) / this.player.height;
+      const normScale = (H * 0.22 * PLAYER_SCALE) / this.player.height;
       this.player.setScale(normScale).setOrigin(0.5, 1).setCollideWorldBounds(true).setDepth(10);
       this.cameras.main.setBounds(0, 0, 9999999 + W, H);
       this.cameras.main.startFollow(this.player, true, 0.12, 0.12);

@@ -7,16 +7,13 @@ function NoticeModal({ account, villageId, isTeacher, onClose }) {
   useEscToClose(onClose);
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [readIds, setReadIds] = useState(new Set());
-
-  useEffect(() => {
+  const [readIds, setReadIds] = useState(() => {
     try {
-      const stored = JSON.parse(localStorage.getItem(`readNotices_${account}`) || '[]');
-      setReadIds(new Set(stored));
+      return new Set(JSON.parse(localStorage.getItem(`readNotices_${account}`) || '[]'));
     } catch {
-      setReadIds(new Set());
+      return new Set();
     }
-  }, [account]);
+  });
 
   const fetchNotices = () => {
     const url = villageId
@@ -24,7 +21,7 @@ function NoticeModal({ account, villageId, isTeacher, onClose }) {
       : isTeacher
         ? `${API_BASE}/api/notices/teacher/${encodeURIComponent(account)}`
         : `${API_BASE}/api/notices/student/${encodeURIComponent(account)}`;
-    setLoading(true);
+    queueMicrotask(() => setLoading(true));
     fetch(url)
       .then(r => r.json())
       .then(data => { if (data.success) setNotices(data.notices); })

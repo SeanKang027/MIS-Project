@@ -629,7 +629,10 @@ app.delete('/api/wrong-answer/:id', async (req, res) => {
 // ── 成績分析 ─────────────────────────────────────────────────
 app.get('/api/analysis/sets', async (req, res) => {
   try {
-    // 只回傳 MONSTER 地下城（排除 Kahoot/BOSS），以 dungeon.id（timestamp）當日期
+    const { villageId } = req.query;
+    if (!villageId) return res.status(400).json({ success: false, message: '缺少 villageId' });
+
+    // 只回傳「此村莊」的 MONSTER 地下城（排除 Kahoot/BOSS、排除其他村莊/舊資料），以 dungeon.id（timestamp）當日期
     const { rows } = await db.query(`
       SELECT DISTINCT ON (qs.set_id)
              qs.set_id,
@@ -637,9 +640,9 @@ app.get('/api/analysis/sets', async (req, res) => {
              d.id         AS dungeon_ts
       FROM question_set qs
       JOIN dungeon d ON d.set_id = qs.set_id
-      WHERE d.type = 'MONSTER'
+      WHERE d.type = 'MONSTER' AND d.village_id = $1
       ORDER BY qs.set_id DESC, d.id ASC
-    `);
+    `, [villageId]);
     res.json({ success: true, sets: rows });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

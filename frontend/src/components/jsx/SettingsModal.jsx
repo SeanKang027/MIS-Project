@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import "../css/SettingsModal.css";
 import { API_BASE } from '../../config.js';
-import { useAudio } from '../../utils/AudioContext.jsx';
+import { useAudio } from '../../utils/useAudio.js';
 import { useEscToClose } from '../../utils/useEscToClose.js';
 
 function SettingsModal({ account, password, onClose, onRename, onPasswordChange }) {

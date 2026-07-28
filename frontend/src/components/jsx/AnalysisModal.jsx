@@ -12,7 +12,7 @@ function formatSetLabel(s) {
   return `${mm}/${dd} ${s.dungeon_name}`;
 }
 
-function AnalysisModal({ account, villageId, onClose }) {
+function AnalysisModal({ villageId, onClose }) {
   const [sets,          setSets]          = useState([]);
   const [selectedSet,   setSelectedSet]   = useState('');
   const [data,          setData]          = useState(null);
@@ -23,15 +23,16 @@ function AnalysisModal({ account, villageId, onClose }) {
   useEscToClose(detailQuestion ? () => setDetailQuestion(null) : onClose);
 
   useEffect(() => {
-    fetch(`${API_BASE}/api/analysis/sets`)
+    if (!villageId) return;
+    fetch(`${API_BASE}/api/analysis/sets?villageId=${encodeURIComponent(villageId)}`)
       .then(r => r.json())
       .then(d => { if (d.success) setSets(d.sets); })
       .catch(() => {});
-  }, []);
+  }, [villageId]);
 
   useEffect(() => {
-    if (!villageId || !selectedSet) { setData(null); return; }
-    setLoading(true);
+    if (!villageId || !selectedSet) return;
+    queueMicrotask(() => setLoading(true));
     fetch(`${API_BASE}/api/analysis/village/${villageId}/set/${selectedSet}`)
       .then(r => r.json())
       .then(d => { if (d.success) setData(d); })
@@ -63,7 +64,7 @@ function AnalysisModal({ account, villageId, onClose }) {
             <select
               className="analysis-select"
               value={selectedSet}
-              onChange={e => setSelectedSet(e.target.value)}
+              onChange={e => { setSelectedSet(e.target.value); setData(null); }}
             >
               <option value="">選擇教材題組...</option>
               {sets.map(s => (

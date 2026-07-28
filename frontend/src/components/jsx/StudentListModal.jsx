@@ -3,14 +3,14 @@ import '../css/RetroModal.css';
 import { useEscToClose } from '../../utils/useEscToClose.js';
 import { API_BASE } from '../../config.js';
 
-function StudentListModal({ account, villageId, villageName, isTeacher, onClose }) {
+function StudentListModal({ villageId, villageName, isTeacher, onClose }) {
   useEscToClose(onClose);
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const fetchMembers = () => {
     if (!villageId) return;
-    setLoading(true);
+    queueMicrotask(() => setLoading(true));
     fetch(`${API_BASE}/api/village/${villageId}/members`)
       .then(r => r.json())
       .then(data => { if (data.success) setMembers(data.members); })

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import './App.css'
-import { useAudio } from './utils/AudioContext.jsx'
+import { useAudio } from './utils/useAudio.js'
 import bgImage from './assets/backgrounds/bg_start.png'
 import titleImg from './assets/qbit_logo.png'
 import { lsCharKey, DEFAULT_CHAR } from './utils/characterSprites.js'

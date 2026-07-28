@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AudioCtx } from './audioCtx.js';
 
 // ─── Audio Context ─────────────────────────────────────────────────────────
 // BGM: fully implemented — call playBgm('/audio/bgm/xxx.mp3') from any scene.
@@ -7,12 +8,10 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 // Adding BGM: drop .mp3/.ogg files into public/audio/bgm/
 // Adding SFX: drop .mp3/.ogg files into public/audio/sfx/, then implement playSfx below.
 
-const AudioCtx = createContext(null);
-
 export function AudioProvider({ children }) {
   // Initialize Audio eagerly so it's ready before child effects run
   const audioRef = useRef(null);
-  if (!audioRef.current) {
+  if (audioRef.current == null) {
     const audio = new Audio();
     audio.loop = true;
     audioRef.current = audio;
@@ -97,8 +96,4 @@ export function AudioProvider({ children }) {
       {children}
     </AudioCtx.Provider>
   );
-}
-
-export function useAudio() {
-  return useContext(AudioCtx);
 }

@@ -23,7 +23,9 @@ export default defineConfig([
       },
     },
     rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^_' }],
+      // 中日文排版常用全形空格（U+3000）分隔文字，僅在 JSX 顯示文字中放行
+      'no-irregular-whitespace': ['error', { skipJSXText: true }],
     },
   },
 ])
